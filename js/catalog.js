@@ -1,15 +1,15 @@
-// Каталог: рендер сайдбара фильтров, сетки товаров и пагинации на основе window.PRODUCTS / window.CATEGORIES
+// js/catalog.js — Каталог товаров с фильтрацией и добавлением в корзину
 (function () {
-  const PAGE_SIZE = 18;
+  const PAGESIZE = 18;
   const state = {
-    categories: new Set(),   // пусто = все категории
+    categories: new Set(),
     sort: 'popular',
     page: 1,
     discountOnly: false,
   };
 
   function money(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
 
   function oldPrice(price, discount) {
@@ -44,29 +44,38 @@
   function renderFilters() {
     const box = document.getElementById('category-filters');
     if (!box) return;
+
     const counts = {};
-    window.PRODUCTS.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+    window.PRODUCTS.forEach(p => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    });
 
     const allChecked = state.categories.size === 0;
-    let html = `<label class="filter-option">
-        <input type="checkbox" data-cat="__all" ${allChecked ? 'checked' : ''}> Все категории
-      </label>`;
+    let html =
+      '<label class="filter-option">' +
+      '<input type="checkbox" data-cat="all"' + (allChecked ? ' checked' : '') + '> Все категории' +
+      '</label>';
+
     window.CATEGORIES.forEach(c => {
       const checked = state.categories.has(c.id);
-      html += `<label class="filter-option">
-          <input type="checkbox" data-cat="${c.id}" ${checked ? 'checked' : ''}>
-          ${c.icon} ${c.name} (${counts[c.id] || 0})
-        </label>`;
+      html +=
+        '<label class="filter-option">' +
+        '<input type="checkbox" data-cat="' + c.id + '"' + (checked ? ' checked' : '') + '> ' +
+        c.icon + ' ' + c.name + ' (' + (counts[c.id] || 0) + ')' +
+        '</label>';
     });
+
     box.innerHTML = html;
 
     Array.prototype.slice.call(box.querySelectorAll('input[type="checkbox"]')).forEach(cb => {
       cb.addEventListener('change', () => {
         const cat = cb.getAttribute('data-cat');
-        if (cat === '__all') {
+        if (cat === 'all') {
           state.categories.clear();
+        } else if (cb.checked) {
+          state.categories.add(cat);
         } else {
-          if (cb.checked) state.categories.add(cat); else state.categories.delete(cat);
+          state.categories.delete(cat);
         }
         state.page = 1;
         renderFilters();
@@ -79,26 +88,35 @@
     const cat = window.CATEGORIES.find(c => c.id === p.category);
     const op = oldPrice(p.price, p.discount);
     const img = window.productImage(p);
-    return `
-      <div class="product-card" data-id="${p.id}">
-        <div class="product-img" style="background-image:url('${img}')">
-          ${p.discount ? `<span class="discount-tag">-${p.discount}%</span>` : ''}
-        </div>
-        <div class="product-info">
-          <span class="product-cat">${cat ? cat.name : ''}</span>
-          <a href="product.html?id=${p.id}" class="product-title">${p.name}</a>
-          <div class="product-rating">★ ${p.rating.toFixed(1)} (${p.reviews} ${reviewWord(p.reviews)})</div>
-          <div class="product-kcal">🔥 ${p.kcal} ккал / 100 г</div>
-          <div class="product-bottom">
-            <div class="price-box">
-              <span class="current-price">${money(p.price)} <small style="font-size:11px;font-weight:400;color:#64748b;">/ ${p.unit}</small></span>
-              ${op ? `<span class="old-price">${money(op)}</span>` : ''}
-            </div>
-            <button class="btn btn-outline" style="padding:8px 12px;" onclick="event.preventDefault()">+ В корзину</button>
-          </div>
-        </div>
-      </div>`;
+
+    return (
+      '<div class="product-card" data-id="' + p.id + '">' +
+      '  <div class="product-img" style="background-image: url(\'' + img + '\');">' +
+      (p.discount ? '    <span class="discount-tag">-' + p.discount + '%</span>' : '') +
+      '  </div>' +
+      '  <div class="product-info">' +
+      '    <span class="product-cat">' + (cat ? cat.name : '') + '</span>' +
+      '    <a href="product.html?id=' + p.id + '" class="product-title">' + p.name + '</a>' +
+      '    <div class="product-rating">★ ' + p.rating.toFixed(1) + ' (' + p.reviews + ' ' + reviewWord(p.reviews) + ')</div>' +
+      '    <div class="product-kcal">🔥 ' + p.kcal + ' ккал / 100 г</div>' +
+      '    <div class="product-bottom">' +
+      '      <div class="price-box">' +
+      '        <span class="current-price">' + money(p.price) + ' ₽ <small style="font-size:11px;font-weight:400;color:#64748b;">/ ' + p.unit + '</small></span>' +
+      (op ? '        <span class="old-price">' + money(op) + ' ₽</span>' : '') +
+      '      </div>' +
+      '      <button type="button" class="btn btn-outline" style="padding: 8px 12px;" onclick="handleAddToCart(' + p.id + ')">+ В корзину</button>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>'
+    );
   }
+
+  window.handleAddToCart = function(id) {
+    const product = window.PRODUCTS.find(p => p.id === id);
+    if (product && window.EcoCart) {
+      window.EcoCart.addItem(product, 1);
+    }
+  };
 
   function reviewWord(n) {
     const n10 = n % 10, n100 = n % 100;
@@ -111,13 +129,16 @@
   function renderPagination(total) {
     const box = document.getElementById('catalog-pagination');
     if (!box) return;
-    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const pages = Math.max(1, Math.ceil(total / PAGESIZE));
     if (state.page > pages) state.page = pages;
-    let html = `<button class="btn btn-outline" style="padding:6px 12px;" data-page="prev">←</button>`;
+
+    let html = '<button class="btn btn-outline" style="padding: 6px 12px;" data-page="prev">←</button>';
     for (let i = 1; i <= pages; i++) {
-      html += `<button class="btn ${i === state.page ? 'btn-primary' : 'btn-outline'}" style="padding:6px 14px;" data-page="${i}">${i}</button>`;
+      html +=
+        '<button class="btn ' + (i === state.page ? 'btn-primary' : 'btn-outline') +
+        '" style="padding: 6px 14px;" data-page="' + i + '">' + i + '</button>';
     }
-    html += `<button class="btn btn-outline" style="padding:6px 12px;" data-page="next">→</button>`;
+    html += '<button class="btn btn-outline" style="padding: 6px 12px;" data-page="next">→</button>';
     box.innerHTML = html;
 
     Array.prototype.slice.call(box.querySelectorAll('button[data-page]')).forEach(btn => {
@@ -137,10 +158,12 @@
     const grid = document.querySelector('.product-grid');
     const countEl = document.getElementById('catalog-count');
     if (!grid) return;
+
     const filtered = getFiltered();
-    if (countEl) countEl.textContent = `Найдено ${filtered.length} товаров`;
-    const start = (state.page - 1) * PAGE_SIZE;
-    const pageItems = filtered.slice(start, start + PAGE_SIZE);
+    if (countEl) countEl.textContent = filtered.length;
+
+    const start = (state.page - 1) * PAGESIZE;
+    const pageItems = filtered.slice(start, start + PAGESIZE);
     grid.innerHTML = pageItems.map(cardHTML).join('');
     renderPagination(filtered.length);
   }
@@ -149,12 +172,7 @@
     const select = document.getElementById('sort-select');
     if (!select) return;
     select.addEventListener('change', () => {
-      const map = {
-        'Сначала популярные': 'popular',
-        'Сначала дешевые': 'cheap',
-        'Сначала дорогие': 'expensive',
-        'По рейтингу': 'rating',
-      };
+      const map = ['popular', 'cheap', 'expensive', 'rating'];
       state.sort = map[select.value] || 'popular';
       state.page = 1;
       renderGrid();
@@ -163,17 +181,16 @@
 
   function wireResetApply() {
     const resetBtn = document.getElementById('filters-reset');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.categories.clear();
-        state.discountOnly = false;
-        state.page = 1;
-        const discountBox = document.getElementById('filter-discount');
-        if (discountBox) discountBox.checked = false;
-        renderFilters();
-        renderGrid();
-      });
-    }
+    if (!resetBtn) return;
+    resetBtn.addEventListener('click', () => {
+      state.categories.clear();
+      state.discountOnly = false;
+      state.page = 1;
+      const discountBox = document.getElementById('filter-discount');
+      if (discountBox) discountBox.checked = false;
+      renderFilters();
+      renderGrid();
+    });
   }
 
   function wireDiscountFilter() {
@@ -187,8 +204,6 @@
     });
   }
 
-  // Позволяет открыть каталог сразу с нужным фильтром:
-  // catalog.html?cat=dairy — по категории, catalog.html?discount=1 — только товары со скидкой
   function applyUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -199,9 +214,7 @@
       if (params.get('discount') === '1') {
         state.discountOnly = true;
       }
-    } catch (e) {
-      // Старые браузеры без URLSearchParams — просто показываем каталог без предвыбранного фильтра.
-    }
+    } catch (e) {}
   }
 
   document.addEventListener('DOMContentLoaded', () => {
