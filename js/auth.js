@@ -1,12 +1,11 @@
-// js/auth.js — Модуль авторизации и регистрации EcoAuth
-
+// js/auth.js — Модуль авторизации и регистрации
 (function() {
   let isRegister = false;
 
   function injectModalIfNeeded() {
     if (document.getElementById("eco-auth-modal")) return;
 
-    const html = `
+    const modalHTML = `
       <div id="eco-auth-modal" class="modal-overlay" style="display: none;">
         <div class="modal-box">
           <button type="button" class="modal-close" id="eco-auth-close-btn" aria-label="Закрыть">✕</button>
@@ -18,7 +17,7 @@
           <form id="eco-auth-form">
             <div id="eco-reg-name-group" class="form-group" style="display: none;">
               <label for="eco-auth-name">Имя и Фамилия</label>
-              <input type="text" id="eco-auth-name" placeholder="Например: Иван Иванов">
+              <input type="text" id="eco-auth-name" placeholder="Например: Иван Иванов" autocomplete="name">
             </div>
 
             <div class="form-group">
@@ -34,7 +33,7 @@
             <div id="eco-reg-consent-group" class="form-group" style="display: none; margin-bottom: 14px; font-size: 12px;">
               <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
                 <input type="checkbox" id="eco-auth-consent" checked>
-                <span>Согласен на обработку персональных данных (152-ФЗ РФ)</span>
+                <span>Согласен на обработку данных (152-ФЗ РФ)</span>
               </label>
             </div>
 
@@ -48,7 +47,8 @@
         </div>
       </div>
     `;
-    document.body.insertAdjacentHTML("beforeend", html);
+
+    document.body.insertAdjacentHTML("beforeend", modalHTML);
 
     document.getElementById("eco-auth-close-btn").onclick = closeAuthModal;
     document.getElementById("eco-auth-modal").onclick = function(e) {
@@ -66,8 +66,8 @@
     if (modal) {
       modal.style.display = "flex";
       setTimeout(() => {
-        const input = isRegister ? document.getElementById("eco-auth-name") : document.getElementById("eco-auth-ident");
-        if (input) input.focus();
+        const inp = isRegister ? document.getElementById("eco-auth-name") : document.getElementById("eco-auth-ident");
+        if (inp) inp.focus();
       }, 50);
     }
   }
@@ -113,15 +113,24 @@
     if (ok) ok.style.display = "none";
   }
 
+  function showError(msg) {
+    const errEl = document.getElementById("eco-auth-error");
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    } else {
+      alert(msg);
+    }
+  }
+
   async function handleFormSubmit(e) {
     e.preventDefault();
     hideMessages();
 
     const ident = (document.getElementById("eco-auth-ident")?.value || "").trim();
     const pass = (document.getElementById("eco-auth-pass")?.value || "").trim();
-    const errEl = document.getElementById("eco-auth-error");
-    const okEl = document.getElementById("eco-auth-success");
     const submitBtn = document.getElementById("eco-auth-submit-btn");
+    const okEl = document.getElementById("eco-auth-success");
 
     if (!ident || !pass) {
       showError("Заполните логин и пароль");
@@ -138,9 +147,14 @@
         showError("Необходимо согласие на обработку персональных данных (152-ФЗ)");
         return;
       }
-      // Передаем и full_name, и fullname, чтобы гарантировать распознавание любым бэкендом!
+      if (!name) {
+        showError("Пожалуйста, укажите имя и фамилию");
+        return;
+      }
+      // Отправляем имя во всех возможных форматах ключей для бэкенда!
       payload.full_name = name;
       payload.fullname = name;
+      payload.name = name;
       payload.consent_152_fz = 1;
     }
 
@@ -157,6 +171,7 @@
       });
 
       const data = await res.json();
+      console.log("[AUTH RESPONSE]:", data);
 
       if (data.success) {
         if (okEl) {
@@ -168,25 +183,15 @@
           window.location.href = redirectUrl;
         }, 500);
       } else {
-        showError(data.message || "Неверный логин или пароль");
+        showError(data.message || "Ошибка авторизации");
       }
     } catch (err) {
-      showError("Ошибка соединения с сервером. Проверьте запуск 'python app.py'");
+      showError("Ошибка соединения с сервером. Убедитесь, что python app.py запущен");
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = isRegister ? "Зарегистрироваться" : "Войти";
       }
-    }
-  }
-
-  function showError(msg) {
-    const errEl = document.getElementById("eco-auth-error");
-    if (errEl) {
-      errEl.textContent = msg;
-      errEl.style.display = "block";
-    } else {
-      alert(msg);
     }
   }
 
