@@ -1,4 +1,4 @@
-// Карточка товара: читает ?id= из адреса и заполняет страницу данными из data/products.js
+// js/product.js — Карточка товара: читает ?id=, корзина и живые отзывы
 (function () {
   function money(n) {
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
@@ -25,10 +25,12 @@
     if (el) el.textContent = text;
   }
 
+  let currentProductId = 1;
+
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.PRODUCTS || !window.CATEGORIES) return;
-    const id = getIdFromUrl() || 1;
-    const p = window.PRODUCTS.find(x => x.id === id) || window.PRODUCTS[0];
+    currentProductId = getIdFromUrl() || 1;
+    const p = window.PRODUCTS.find(x => x.id === currentProductId) || window.PRODUCTS[0];
     const cat = window.CATEGORIES.find(c => c.id === p.category);
 
     document.title = p.name + ' — ЭкоМаркет';
@@ -84,9 +86,59 @@
       discountTag.style.display = '';
     }
 
-    const reviewsBox = document.getElementById('product-reviews-list');
-    if (reviewsBox && p.reviewsList) {
-      reviewsBox.innerHTML = p.reviewsList.map(function (r) {
+    // Привязываем кнопку добавления в корзину
+    const addCartBtn = document.getElementById('btn-add-to-cart');
+    const qtyInput = document.getElementById('product-qty');
+    if (addCartBtn) {
+      addCartBtn.onclick = function(e) {
+        e.preventDefault();
+        const qty = qtyInput ? parseInt(qtyInput.value, 10) || 1 : 1;
+        if (window.EcoCart) {
+          window.EcoCart.addItem(p, qty);
+        }
+      };
+    }
+
+    // Загрузка отзывов из MySQL
+    loadReviews(currentProductId, p.reviewsList);
+
+    // Привязка формы отзыва
+    const reviewForm = document.getElementById('review-form');
+    if (reviewForm) {
+      reviewForm.onsubmit = handleReviewSubmit;
+    }
+  });
+
+  async function loadReviews(productId, fallbackList) {
+    const box = document.getElementById('product-reviews-list');
+    if (!box) return;
+
+    try {
+      const res = await fetch(`/api/products/${productId}/reviews`);
+      const data = await res.json();
+
+      if (data.success && data.reviews && data.reviews.length > 0) {
+        setText('product-rating', data.avg_rating.toFixed(1));
+        setText('product-reviews', data.total_reviews);
+
+        box.innerHTML = data.reviews.map(function (r) {
+          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          return '' +
+            '<div style="border-bottom: 1px solid var(--gray-border); padding-bottom: 14px;">' +
+            '  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">' +
+            '    <strong>' + r.author_name + '</strong>' +
+            '    <span style="color: #eab308;">' + stars + '</span>' +
+            '  </div>' +
+            '  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">' + r.created_date + ' • Проверенная покупка</div>' +
+            '  <p style="font-size: 14px;">' + r.comment + '</p>' +
+            '</div>';
+        }).join('');
+        return;
+      }
+    } catch (e) {}
+
+    if (fallbackList && fallbackList.length > 0) {
+      box.innerHTML = fallbackList.map(function (r) {
         return '' +
           '<div style="border-bottom: 1px solid var(--gray-border); padding-bottom: 14px;">' +
           '  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">' +
@@ -97,6 +149,46 @@
           '  <p style="font-size: 14px;">' + r.text + '</p>' +
           '</div>';
       }).join('');
+    } else {
+      box.innerHTML = '<div style="color: var(--text-muted); font-size: 14px;">Пока нет отзывов. Будьте первым!</div>';
     }
-  });
+  }
+
+  async function handleReviewSubmit(e) {
+    e.preventDefault();
+    const ratingEl = document.getElementById('review-rating-select');
+    const commentEl = document.getElementById('review-comment-text');
+    const statusEl = document.getElementById('review-status-msg');
+
+    const rating = ratingEl ? parseInt(ratingEl.value, 10) : 5;
+    const comment = commentEl ? commentEl.value.trim() : '';
+
+    if (!comment) return;
+
+    try {
+      const res = await fetch(`/api/products/${currentProductId}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating: rating, comment: comment })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        if (statusEl) {
+          statusEl.textContent = data.message;
+          statusEl.style.display = 'block';
+        }
+        commentEl.value = '';
+        loadReviews(currentProductId, []);
+      } else {
+        if (res.status === 401 && window.EcoAuth) {
+          window.EcoAuth.openlogin();
+        } else {
+          alert(data.message || 'Ошибка отправки отзыва');
+        }
+      }
+    } catch (err) {
+      alert('Ошибка подключения к серверу');
+    }
+  }
 })();
