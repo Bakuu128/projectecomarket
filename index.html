@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЭкоМаркет — Интернет-магазин продуктов питания</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Навигация по прототипу для удобства проверки преподавателем -->
+  <div class="proto-banner">
+    <div><strong>Прототип интерфейса (ПМ.01)</strong> | Исполнитель: Туктаров Эдуард Артурович</div>
+    <div class="proto-nav">
+      <a href="index.html" class="active">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="product.html">Карточка товара</a>
+      <a href="cart.html">Корзина</a>
+      <a href="checkout.html">Оформление</a>
+      <a href="profile.html">Личный кабинет</a>
+      <a href="admin.html">Админ-панель</a>
+    </div>
+  </div>
+
+  <!-- Шапка сайта -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Поиск свежих овощей, фруктов, молочной продукции...">
+      </div>
+      <div class="header-actions">
+        <button type="button" id="header-auth-btn" class="btn btn-outline btn-pill desktop-only">👤 Войти</button>
+        <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
+        <button class="icon-btn desktop-only" title="Помощь">💬</button>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной каркас: сайдбар категорий + контент + карточка доставки (по образцу samokat.ru) -->
+  <div class="app-shell">
+
+    <!-- Постоянный сайдбар категорий -->
+    <aside class="app-sidebar">
+      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
+      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
+      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
+      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
+      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
+      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
+      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
+      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
+      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
+      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
+      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
+      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
+    </aside>
+
+    <main class="app-main">
+
+      <!-- Заголовок в стиле "Доставка от 15 минут" -->
+      <section>
+        <h1 class="hero-title">Доставка <b>от 30 минут</b></h1>
+        <div class="scroll-row" id="promo-row"><!-- заполняется home.js из CATEGORIES --></div>
+      </section>
+
+      <!-- Акции -->
+      <section>
+        <div class="section-head">
+          <h2>Акции</h2>
+        </div>
+        <div class="deal-grid" id="deal-grid"><!-- заполняется home.js из CATEGORIES --></div>
+      </section>
+
+      <!-- Выгодная полка -->
+      <section>
+        <div class="section-head">
+          <h2>Выгодная полка</h2>
+          <a href="catalog.html">Больше →</a>
+        </div>
+        <div class="scroll-row" id="shelf-row">
+          <a href="catalog.html" class="shelf-cta">Посмотреть все товары →</a>
+          <!-- остальные карточки заполняются home.js из PRODUCTS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Карточка адреса доставки -->
+    <aside class="app-right">
+      <div class="delivery-card">
+        <h3>г. Москва, верно?</h3>
+        <p>Ассортимент и время доставки зависят от адреса.</p>
+        <div class="delivery-actions">
+          <button class="btn btn-primary btn-pill" style="flex:1;">Да, верно</button>
+          <button class="btn btn-outline btn-pill" style="flex:1;">Изменить</button>
+        </div>
+        <div class="delivery-map">
+          <span class="pin">📍</span>
+          <div class="map-caption">✓ ул. Ленина, 24 — в зоне бесплатной доставки от 500 ₽</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+  <!-- Нижняя панель для мобильных устройств (разрешение 720×1440) -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item active"><span>🏠</span><span>Главная</span></a>
+    <a href="catalog.html" class="mobile-nav-item"><span>📦</span><span>Каталог</span></a>
+    <a href="cart.html" class="mobile-nav-item"><span>🛒</span><span>Корзина</span></a>
+    <a href="profile.html" class="mobile-nav-item"><span>👤</span><span>Кабинет</span></a>
+  </nav>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». Соответствует 152-ФЗ.
+  </footer>
+
+  <script src="data/products.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

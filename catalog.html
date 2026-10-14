@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог товаров — ЭкоМаркет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="proto-banner">
+    <div><strong>Прототип интерфейса (ПМ.01)</strong> | Исполнитель: Туктаров Эдуард Артурович</div>
+    <div class="proto-nav">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html" class="active">Каталог</a>
+      <a href="product.html">Карточка товара</a>
+      <a href="cart.html">Корзина</a>
+      <a href="checkout.html">Оформление</a>
+      <a href="profile.html">Личный кабинет</a>
+      <a href="admin.html">Админ-панель</a>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Поиск в каталоге продуктов...">
+      </div>
+      <div class="header-actions">
+        <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
+        <button class="icon-btn desktop-only" title="Помощь">💬</button>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
+      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
+      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
+      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
+      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
+      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
+      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
+      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
+      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
+      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
+      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
+      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
+    </aside>
+
+  <main class="app-main">
+    <div style="margin-bottom: 4px;">
+      <h1 style="font-size: 26px;">Каталог свежих продуктов</h1>
+      <p style="color: var(--text-muted); font-size: 14px;" id="catalog-count">Найдено 50 товаров</p>
+    </div>
+
+    <div class="catalog-layout">
+      <!-- Сайдбар фильтров (ТЗ п.3.2, п.6.9) -->
+      <aside class="sidebar-filters">
+        <div style="font-weight: 700; font-size: 17px; margin-bottom: 16px; border-bottom: 1px solid var(--gray-border); padding-bottom: 8px;">Фильтры</div>
+
+        <div class="filter-group">
+          <h4>Категории</h4>
+          <div id="category-filters"><!-- заполняется catalog.js из CATEGORIES --></div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Цена (₽)</h4>
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <input type="number" placeholder="От 50" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
+            <input type="number" placeholder="До 2000" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Наличие</h4>
+          <label class="filter-option"><input type="checkbox" checked> В наличии на складе</label>
+          <label class="filter-option"><input type="checkbox"> Доставка за 30 минут</label>
+          <label class="filter-option"><input type="checkbox" id="filter-discount"> Только со скидкой</label>
+        </div>
+
+        <button class="btn btn-outline" style="width: 100%;" id="filters-reset">Сбросить</button>
+      </aside>
+
+      <!-- Список товаров и пагинация -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div style="font-size: 14px;">Сортировка:
+            <select id="sort-select" style="padding: 6px 12px; border: 1px solid var(--gray-border); border-radius: 6px; background: white;">
+              <option>Сначала популярные</option>
+              <option>Сначала дешевые</option>
+              <option>Сначала дорогие</option>
+              <option>По рейтингу</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid"><!-- заполняется catalog.js из PRODUCTS --></div>
+
+        <!-- Пагинация (ТЗ п.3.2, п.6.9) -->
+        <div id="catalog-pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: 32px;"></div>
+      </div>
+    </div>
+  </main>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item"><span>🏠</span><span>Главная</span></a>
+    <a href="catalog.html" class="mobile-nav-item active"><span>📦</span><span>Каталог</span></a>
+    <a href="cart.html" class="mobile-nav-item"><span>🛒</span><span>Корзина</span></a>
+    <a href="profile.html" class="mobile-nav-item"><span>👤</span><span>Кабинет</span></a>
+  </nav>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
+  </footer>
+
+  <script src="data/products.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

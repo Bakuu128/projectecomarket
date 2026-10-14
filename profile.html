@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет покупателя — ЭкоМаркет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="proto-banner">
+    <div><strong>Прототип интерфейса (ПМ.01)</strong> | Исполнитель: Туктаров Эдуард Артурович</div>
+    <div class="proto-nav">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="product.html">Карточка товара</a>
+      <a href="cart.html">Корзина</a>
+      <a href="checkout.html">Оформление</a>
+      <a href="profile.html" class="active">Личный кабинет</a>
+      <a href="admin.html">Админ-панель</a>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Поиск в заказах и товарах...">
+      </div>
+      <div class="header-actions">
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+      </div>
+    </div>
+  </header>
+
+    <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
+      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
+      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
+      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
+      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
+      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
+      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
+      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
+      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
+      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
+      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
+      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
+    </aside>
+
+  <main class="app-main">
+    <h1 style="font-size: 26px; margin-bottom: 24px;">Личный кабинет покупателя</h1>
+
+    <!-- Гость: не выполнен вход -->
+    <div id="profile-guest" class="profile-card profile-notice" style="display:none;">
+      <div style="font-size:44px; margin-bottom:8px;">👤</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">Вы не вошли в аккаунт</h2>
+      <p style="color:var(--text-muted); margin-bottom:18px;">Войдите или зарегистрируйтесь, чтобы видеть профиль и историю заказов.</p>
+      <button type="button" id="btn-guest-login" class="btn btn-primary btn-pill">Войти</button>
+      <button type="button" id="btn-guest-register" class="btn btn-outline btn-pill">Регистрация</button>
+    </div>
+
+    <!-- Сервер недоступен -->
+    <div id="profile-offline" class="profile-card profile-notice" style="display:none;">
+      <div style="font-size:44px; margin-bottom:8px;">🔌</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">Нет связи с сервером</h2>
+      <p style="color:var(--text-muted);">Личный кабинет работает только при запущенном Flask-сервере и базе MySQL.<br>
+      Запустите <code>python app.py</code> и откройте сайт по адресу <strong>http://localhost:5000</strong> (см. ЗАПУСК.txt).</p>
+    </div>
+
+    <div id="profile-content" class="profile-grid" style="display:none;">
+
+      <!-- Карточка пользователя (ТЗ п.5.2) -->
+      <div class="profile-card" style="height: fit-content;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div id="user-avatar-initials" class="profile-avatar">👤</div>
+          <h3 id="user-full-name" style="font-size: 18px;">Загрузка...</h3>
+          <p id="user-role-label" style="font-size: 13px; color: var(--text-muted);">Постоянный клиент</p>
+        </div>
+
+        <div style="border-top: 1px solid var(--gray-border); padding-top: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div><strong>Телефон:</strong> <span id="user-phone">—</span></div>
+          <div><strong>Email:</strong> <span id="user-email">—</span></div>
+          <div><strong>Адрес:</strong> <span id="user-address">—</span></div>
+        </div>
+
+        <button type="button" id="btn-edit-profile" class="btn btn-outline" style="width: 100%; margin-top: 20px; font-size: 13px;">Редактировать профиль</button>
+        <a id="admin-link" href="admin.html" class="btn btn-outline" style="display:none; width: 100%; margin-top: 8px; font-size: 13px;">Открыть админ-панель</a>
+        <button type="button" id="btn-logout" class="btn btn-outline" style="width: 100%; margin-top: 8px; font-size: 13px; color: #ef4444; border-color: #fecaca;">Выйти из аккаунта</button>
+      </div>
+
+      <!-- История заказов и уведомления (ТЗ п.3.7, п.3.8) -->
+      <div>
+        <div class="profile-card" style="margin-bottom: 24px;">
+          <h2 style="font-size: 20px; margin-bottom: 16px;">История заказов</h2>
+          <div id="profile-orders-list">
+            <div style="text-align: center; padding: 20px; color: var(--text-muted);">Загрузка заказов...</div>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <h3 style="font-size: 18px; margin-bottom: 14px;">Уведомления о статусе заказов</h3>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; cursor: pointer;">
+            <input type="checkbox" id="notify-sms" checked> Получать SMS при передаче заказа курьеру
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer;">
+            <input type="checkbox" id="notify-email" checked> <span id="notify-email-label">Отправлять электронные чеки на почту</span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </main>
+  </div>
+
+  <!-- Окно редактирования профиля -->
+  <div id="edit-profile-modal" class="modal-overlay">
+    <div class="modal-box">
+      <button type="button" id="edit-close" class="modal-close" aria-label="Закрыть">✕</button>
+      <h3 style="margin-bottom: 16px;">Редактирование профиля</h3>
+      <div id="edit-error" class="auth-msg auth-msg--error" style="display:none;"></div>
+      <form id="edit-form">
+        <div class="form-group">
+          <label for="edit-name">Имя и Фамилия</label>
+          <input type="text" id="edit-name" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-phone">Номер телефона</label>
+          <input type="text" id="edit-phone" placeholder="+7 (999) 000-00-00">
+        </div>
+        <div class="form-group">
+          <label for="edit-address">Основной адрес доставки</label>
+          <input type="text" id="edit-address" placeholder="Город, улица, дом, квартира">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Сохранить изменения</button>
+      </form>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item"><span>🏠</span><span>Главная</span></a>
+    <a href="catalog.html" class="mobile-nav-item"><span>📦</span><span>Каталог</span></a>
+    <a href="cart.html" class="mobile-nav-item"><span>🛒</span><span>Корзина</span></a>
+    <a href="profile.html" class="mobile-nav-item active"><span>👤</span><span>Кабинет</span></a>
+  </nav>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». Соответствует 152-ФЗ.
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/sidebar.js"></script>
+</body>
+</html>

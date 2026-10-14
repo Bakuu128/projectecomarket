@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Яблоки сезонные Краснодар — ЭкоМаркет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="proto-banner">
+    <div><strong>Прототип интерфейса (ПМ.01)</strong> | Исполнитель: Туктаров Эдуард Артурович</div>
+    <div class="proto-nav">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="product.html" class="active">Карточка товара</a>
+      <a href="cart.html">Корзина</a>
+      <a href="checkout.html">Оформление</a>
+      <a href="profile.html">Личный кабинет</a>
+      <a href="admin.html">Админ-панель</a>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Поиск в каталоге продуктов...">
+      </div>
+      <div class="header-actions">
+        <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
+        <button class="icon-btn desktop-only" title="Помощь">💬</button>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+      </div>
+    </div>
+  </header>
+
+    <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🍱</span>Готовая еда</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🍼</span>Детское питание</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🌱</span>Эко и веган</a>
+    </aside>
+
+  <main class="app-main">
+    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+      <a href="index.html">Главная</a> / <a href="catalog.html">Каталог</a> / <a href="catalog.html">Фрукты</a> / <span>Яблоки сезонные Краснодар</span>
+    </div>
+
+    <!-- Основной блок карточки товара (ТЗ п.3.9, бэклог №7, 12) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; background: white; padding: 28px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); margin-bottom: 32px;">
+      
+      <!-- Фото / Галерея -->
+      <div style="background: #f8fafc; border-radius: var(--radius-md); height: 360px; display: flex; align-items: center; justify-content: center; font-size: 110px; border: 1px solid var(--gray-border); position: relative;">
+        <span class="discount-tag" style="font-size: 14px; padding: 4px 10px;">-20% Акция</span>
+        🍎
+      </div>
+
+      <!-- Детализация товара -->
+      <div>
+        <span class="badge badge-success" style="margin-bottom: 10px;">В наличии (сборка сегодня)</span>
+        <h1 style="font-size: 28px; margin-bottom: 10px;">Яблоки сезонные Краснодар</h1>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 14px;">
+          <span style="color: #eab308; font-weight: 700;">★ 4.9</span>
+          <span style="color: var(--text-muted);">(42 проверенных отзыва)</span>
+          <span style="color: #cbd5e1;">|</span>
+          <span style="color: var(--text-muted);">Артикул: 2026-FR-09</span>
+        </div>
+
+        <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--gray-border); margin-bottom: 24px;">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px;">
+            <span style="font-size: 32px; font-weight: 800; color: var(--text-main);">120 ₽</span>
+            <span style="font-size: 18px; text-decoration: line-through; color: var(--text-muted);">150 ₽</span>
+            <span style="font-size: 14px; color: var(--text-muted);">/ за 1 кг</span>
+          </div>
+          <p style="font-size: 12px; color: var(--primary); font-weight: 600;">Экономия 30 ₽ с каждого килограмма</p>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 24px;">
+          <div style="display: flex; border: 1px solid var(--gray-border); border-radius: var(--radius-md); background: white;">
+            <button class="btn" style="padding: 10px 16px; background: none;">-</button>
+            <input type="text" value="1 кг" readonly style="width: 50px; text-align: center; border: none; font-weight: 600;">
+            <button class="btn" style="padding: 10px 16px; background: none;">+</button>
+          </div>
+          <button class="btn btn-primary" style="flex: 1; padding: 12px 24px; font-size: 16px;">Добавить в корзину</button>
+        </div>
+
+        <div style="border-top: 1px solid var(--gray-border); padding-top: 18px; font-size: 14px; color: #475569;">
+          <p style="margin-bottom: 6px;">🚀 <strong>Доставка:</strong> от 30 мин курьером или самовывоз бесплатно</p>
+          <p style="margin-bottom: 6px;">🌿 <strong>Стандарт:</strong> ГОСТ 34314-2017, натуральный урожай без консервантов</p>
+          <p>📦 <strong>Упаковка:</strong> биоразлагаемый бумажный крафт-пакет</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок Отзывов и Рейтингов с модерацией (ТЗ п.3.9) -->
+    <section style="background: white; padding: 28px; border-radius: var(--radius-lg); box-shadow<section style="background: white; padding: 28px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+      <h2 style="font-size: 20px; margin-bottom: 18px;">Отзывы покупателей</h2>
+
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; margin-bottom: 24px;">
+        <!-- Список отзывов -->
+        <div id="product-reviews-list" style="display: flex; flex-direction: column; gap: 16px;">
+          <div style="color: var(--text-muted); font-size: 14px;">Загрузка отзывов...</div>
+        </div>
+
+        <!-- Форма добавления отзыва -->
+        <div style="background: #f8fafc; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--gray-border); height: fit-content;">
+          <h3 style="font-size: 16px; margin-bottom: 12px;">Оставить отзыв</h3>
+          <div id="review-status-msg" style="display: none; color: #16a34a; font-size: 12px; margin-bottom: 10px; font-weight: 600;"></div>
+
+          <form id="review-form">
+            <div class="form-group">
+              <label for="review-rating-select">Ваша оценка</label>
+              <select id="review-rating-select">
+                <option value="5">★★★★★ (5 из 5) — Отлично</option>
+                <option value="4">★★★★☆ (4 из 5) — Хорошо</option>
+                <option value="3">★★★☆☆ (3 из 5) — Нормально</option>
+                <option value="2">★★☆☆☆ (2 из 5) — Плохо</option>
+                <option value="1">★☆☆☆☆ (1 из 5) — Ужасно</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="review-comment-text">Комментарий</label>
+              <textarea id="review-comment-text" rows="3" placeholder="Расскажите о вкусе, свежести и доставке..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-pill" style="width: 100%; font-size: 13px;">Отправить отзыв</button>
+          </form>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Все отзывы проверяются модератором (ТЗ п.3.9).</div>
+        </div>
+      </div></section>
+
+  </main>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item"><span>🏠</span><span>Главная</span></a>
+    <a href="catalog.html" class="mobile-nav-item active"><span>📦</span><span>Каталог</span></a>
+    <a href="cart.html" class="mobile-nav-item"><span>🛒</span><span>Корзина</span></a>
+    <a href="profile.html" class="mobile-nav-item"><span>👤</span><span>Кабинет</span></a>
+  </nav>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
+  </footer>
+
+</body>
+</html>

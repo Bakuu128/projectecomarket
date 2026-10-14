@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина покупок — ЭкоМаркет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="proto-banner">
+    <div><strong>Прототип интерфейса (ПМ.01)</strong> | Исполнитель: Туктаров Эдуард Артурович</div>
+    <div class="proto-nav">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="product.html">Карточка товара</a>
+      <a href="cart.html" class="active">Корзина</a>
+      <a href="checkout.html">Оформление</a>
+      <a href="profile.html">Личный кабинет</a>
+      <a href="admin.html">Админ-панель</a>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Поиск в корзине...">
+      </div>
+      <div class="header-actions">
+        <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
+        <button class="icon-btn desktop-only" title="Помощь">💬</button>
+      </div>
+    </div>
+  </header>
+
+    <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
+      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
+      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
+      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
+      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
+      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
+      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
+      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
+      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
+      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
+      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
+      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
+      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
+      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
+    </aside>
+
+  <main class="app-main">
+    <h1 style="font-size: 26px; margin-bottom: 24px;">Корзина покупок (3 позиции)</h1>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 28px; align-items: start;">
+      
+      <!-- Список выбранных позиций (ТЗ п.3.3) -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        
+        <!-- Элемент корзины 1 -->
+        <div style="display: flex; gap: 18px; align-items: center; background: white; padding: 18px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+          <div style="font-size: 40px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md);">🍎</div>
+          <div style="flex: 1;">
+            <h3 style="font-size: 16px; margin-bottom: 4px;">Яблоки сезонные Краснодар</h3>
+            <div style="font-size: 13px; color: var(--text-muted);">120 ₽ / кг</div>
+          </div>
+          <div style="display: flex; border: 1px solid var(--gray-border); border-radius: var(--radius-md);">
+            <button class="btn" style="padding: 6px 12px; background: none;">-</button>
+            <input type="text" value="2 кг" readonly style="width: 50px; text-align: center; border: none; font-weight: 600;">
+            <button class="btn" style="padding: 6px 12px; background: none;">+</button>
+          </div>
+          <div style="font-size: 17px; font-weight: 700; width: 80px; text-align: right;">240 ₽</div>
+          <button style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px; padding: 6px;" title="Удалить из корзины">🗑</button>
+        </div>
+
+        <!-- Элемент корзины 2 -->
+        <div style="display: flex; gap: 18px; align-items: center; background: white; padding: 18px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+          <div style="font-size: 40px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md);">🧀</div>
+          <div style="flex: 1;">
+            <h3 style="font-size: 16px; margin-bottom: 4px;">Сыр Гауда фермерский 45%</h3>
+            <div style="font-size: 13px; color: var(--text-muted);">340 ₽ / 300г</div>
+          </div>
+          <div style="display: flex; border: 1px solid var(--gray-border); border-radius: var(--radius-md);">
+            <button class="btn" style="padding: 6px 12px; background: none;">-</button>
+            <input type="text" value="1 шт" readonly style="width: 50px; text-align: center; border: none; font-weight: 600;">
+            <button class="btn" style="padding: 6px 12px; background: none;">+</button>
+          </div>
+          <div style="font-size: 17px; font-weight: 700; width: 80px; text-align: right;">340 ₽</div>
+          <button style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px; padding: 6px;" title="Удалить из корзины">🗑</button>
+        </div>
+
+        <!-- Элемент корзины 3 -->
+        <div style="display: flex; gap: 18px; align-items: center; background: white; padding: 18px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+          <div style="font-size: 40px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md);">🥛</div>
+          <div style="flex: 1;">
+            <h3 style="font-size: 16px; margin-bottom: 4px;">Молоко пастеризованное 3.2%</h3>
+            <div style="font-size: 13px; color: var(--text-muted);">89 ₽ / 1л</div>
+          </div>
+          <div style="display: flex; border: 1px solid var(--gray-border); border-radius: var(--radius-md);">
+            <button class="btn" style="padding: 6px 12px; background: none;">-</button>
+            <input type="text" value="2 шт" readonly style="width: 50px; text-align: center; border: none; font-weight: 600;">
+            <button class="btn" style="padding: 6px 12px; background: none;">+</button>
+          </div>
+          <div style="font-size: 17px; font-weight: 700; width: 80px; text-align: right;">178 ₽</div>
+          <button style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px; padding: 6px;" title="Удалить из корзины">🗑</button>
+        </div>
+
+        <a href="catalog.html" style="color: var(--primary); font-weight: 600; display: inline-block; margin-top: 8px;">← Вернуться к покупкам</a>
+      </div>
+
+      <!-- Итог и блок промокодов (ТЗ п.3.10) -->
+      <div style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+        <h2 style="font-size: 18px; margin-bottom: 18px;">Итог заказа</h2>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px;">
+          <span style="color: var(--text-muted);">Стоимость продуктов</span>
+          <span>758 ₽</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px;">
+          <span style="color: var(--text-muted);">Скидка по акциям</span>
+          <span style="color: var(--accent);">-60 ₽</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 14px;">
+          <span style="color: var(--text-muted);">Доставка курьером</span>
+          <span style="color: var(--primary);">Бесплатно</span>
+        </div>
+
+        <!-- Поле промокода (ТЗ п.3.10) -->
+        <div style="margin-bottom: 20px; border-top: 1px dashed var(--gray-border); padding-top: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px;">Промокод на скидку</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" value="EDIK2026" style="padding: 8px 10px; border: 1px solid var(--gray-border); border-radius: 6px; flex: 1; text-transform: uppercase;">
+            <button class="btn btn-outline" style="padding: 8px 12px; font-size: 13px;">Применен ✓</button>
+          </div>
+          <div style="font-size: 11px; color: var(--primary); margin-top: 4px;">Скидка 10% успешно активирована!</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; border-top: 1px solid var(--gray-border); padding-top: 14px;">
+          <span style="font-size: 18px; font-weight: 700;">К оплате:</span>
+          <span style="font-size: 24px; font-weight: 800; color: var(--text-main);">698 ₽</span>
+        </div>
+
+        <a href="checkout.html" class="btn btn-primary" style="width: 100%; text-align: center; padding: 12px; font-size: 16px;">Перейти к оформлению →</a>
+      </div>
+
+    </div>
+  </main>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item"><span>🏠</span><span>Главная</span></a>
+    <a href="catalog.html" class="mobile-nav-item"><span>📦</span><span>Каталог</span></a>
+    <a href="cart.html" class="mobile-nav-item active"><span>🛒</span><span>Корзина</span></a>
+    <a href="profile.html" class="mobile-nav-item"><span>👤</span><span>Кабинет</span></a>
+  </nav>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
+  </footer>
+
+  <script src="js/sidebar.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
