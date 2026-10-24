@@ -31,7 +31,6 @@
       <div class="header-actions">
         <button type="button" id="header-auth-btn" class="btn btn-outline btn-pill desktop-only">👤 Войти</button>
         <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
-        <button class="icon-btn desktop-only" title="Помощь">💬</button>
         <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="display:none; background:rgba(255,255,255,0.25); color:white; margin-left:2px;">0</span></a>
       </div>
     </div>
@@ -40,26 +39,12 @@
   <div class="app-shell">
 
     <!-- Боковое меню категорий -->
-    <aside class="app-sidebar">
-      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🏠</span> Главная</a>
-      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">📦</span> Все категории</a>
-      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span> Выгодная полка</a>
-      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span> Овощи и зелень</a>
-      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span> Фрукты и ягоды</a>
-      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span> Молоко, сыр, яйца</a>
-      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span> Мясо и птица</a>
-      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span> Рыба и морепродукты</a>
-      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span> Хлеб и выпечка</a>
-      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">❄️</span> Заморозка</a>
-      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">🧃</span> Вода и напитки</a>
-      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍫</span> Сладкое и снеки</a>
-      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span> Бакалея</a>
-    </aside>
+    <aside class="app-sidebar"></aside>
 
     <main class="app-main">
       <h1 id="cart-count-title" style="font-size: 26px; margin-bottom: 24px;">Корзина покупок</h1>
 
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 28px; align-items: start;">
+      <div class="cart-layout">
 
         <!-- Динамический список товаров -->
         <div>
@@ -83,16 +68,17 @@
           </div>
           <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 14px;">
             <span style="color: var(--text-muted);">Доставка курьером</span>
-            <span style="color: var(--primary); font-weight: 600;">Бесплатно</span>
+            <span id="cart-delivery" style="color: var(--primary); font-weight: 600;">—</span>
           </div>
+          <div id="cart-delivery-hint" style="font-size: 12px; color: var(--text-muted); margin: -8px 0 14px;"></div>
 
           <div style="margin-bottom: 20px; border-top: 1px dashed var(--gray-border); padding-top: 16px;">
-            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px;">Промокод на скидку (WELCOME10, EDIK2026, MILK10)</label>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px;">Промокод на скидку</label>
             <div style="display: flex; gap: 8px;">
               <input type="text" id="promo-input" placeholder="Введите промокод" style="padding: 8px 10px; border: 1px solid var(--gray-border); border-radius: 6px; flex: 1; text-transform: uppercase;">
               <button type="button" id="apply-promo-btn" class="btn btn-outline" style="padding: 8px 12px; font-size: 13px;">Применить</button>
             </div>
-            <div id="promo-message" style="font-size: 11px; margin-top: 6px; font-weight: 600;"></div>
+            <div id="promo-message" style="font-size: 12px; margin-top: 6px; font-weight: 600;"></div>
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; border-top: 1px solid var(--gray-border); padding-top: 14px;">
@@ -100,7 +86,7 @@
             <span id="cart-total" style="font-size: 24px; font-weight: 800; color: var(--text-main);">0 ₽</span>
           </div>
 
-          <a href="checkout.html" class="btn btn-primary" style="width: 100%; text-align: center; padding: 12px; font-size: 16px;">Перейти к оформлению →</a>
+          <a href="checkout.html" id="cart-checkout-btn" class="btn btn-primary" style="width: 100%; text-align: center; padding: 12px; font-size: 16px;">Перейти к оформлению →</a>
         </div>
 
       </div>
@@ -118,9 +104,11 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». 152-ФЗ.
   </footer>
-
   <script src="data/products.js"></script>
+  <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/common.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>
 </body>

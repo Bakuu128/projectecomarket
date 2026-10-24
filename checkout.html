@@ -31,117 +31,100 @@
   <main class="container">
     <h1 style="font-size: 26px; margin-bottom: 24px;">Оформление доставки</h1>
 
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: start;">
-      
-      <!-- Форма оформления (ТЗ п.3.4, п.3.5, п.3.6) -->
+    <!-- Корзина пуста -->
+    <div id="co-empty" class="cart-empty" style="display:none; max-width:560px;">
+      <div style="font-size:48px; margin-bottom:12px;">🛒</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">В корзине пока нет товаров</h2>
+      <p style="margin-bottom:16px;">Добавьте продукты из каталога, чтобы оформить заказ.</p>
+      <a href="catalog.html" class="btn btn-primary btn-pill">Перейти в каталог →</a>
+    </div>
+
+    <!-- Заказ оформлен -->
+    <div id="co-done" class="cart-empty" style="display:none; max-width:560px;">
+      <div style="font-size:48px; margin-bottom:12px;">✅</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">Заказ № <span id="co-done-number"></span> оформлен!</h2>
+      <p id="co-done-text" style="margin-bottom:16px;"></p>
+      <a href="profile.html" class="btn btn-primary btn-pill">Перейти в личный кабинет</a>
+      <a href="catalog.html" class="btn btn-outline btn-pill" style="margin-left:8px;">Продолжить покупки</a>
+    </div>
+
+    <div id="co-main" class="co-grid" style="display:none;">
+
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        
-        <!-- Контактные данные -->
-        <div style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+
+        <div id="co-guest" class="auth-msg auth-msg--error" style="display:none; margin:0; padding:14px 16px; font-size:14px;">
+          Чтобы оформить заказ, нужно войти в аккаунт.
+          <button type="button" id="co-login" class="btn btn-primary btn-pill" style="margin-left:8px; padding:6px 16px;">Войти</button>
+        </div>
+
+        <div class="profile-card">
           <h2 style="font-size: 18px; margin-bottom: 16px;">1. Контактная информация</h2>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="co-two">
             <div class="form-group">
-              <label>Имя и Фамилия</label>
-              <input type="text" value="Эдуард Туктаров">
+              <label for="co-name">Имя и Фамилия</label>
+              <input type="text" id="co-name" autocomplete="name">
             </div>
             <div class="form-group">
-              <label>Номер телефона для SMS-уведомлений</label>
-              <input type="text" value="+7 (999) 123-45-67">
+              <label for="co-phone">Номер телефона для SMS-уведомлений</label>
+              <input type="text" id="co-phone" placeholder="+7 (999) 000-00-00" autocomplete="tel">
             </div>
           </div>
-          <div class="form-group">
-            <label>Электронная почта (для чека и статуса)</label>
-            <input type="email" value="eduard@example.ru">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="co-email">Электронная почта (для чека и статуса)</label>
+            <input type="email" id="co-email" placeholder="email@domain.ru" autocomplete="email">
           </div>
         </div>
 
-        <!-- Способ получения и адрес (ТЗ п.3.4, п.3.6) -->
-        <div style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+        <div class="profile-card">
           <h2 style="font-size: 18px; margin-bottom: 16px;">2. Доставка или самовывоз</h2>
-          <div style="display: flex; gap: 16px; margin-bottom: 16px;">
-            <label style="flex: 1; border: 2px solid var(--primary); padding: 12px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; cursor: pointer;">
-              <input type="radio" name="delivery_type" checked>
-              <div>
-                <strong>Курьерская доставка</strong>
-                <div style="font-size: 12px; color: var(--text-muted);">Расчётное время: 35–45 минут</div>
-              </div>
+          <div class="co-two" style="margin-bottom: 16px;">
+            <label class="co-option co-option--on" id="co-opt-courier">
+              <input type="radio" name="delivery_type" value="courier" checked>
+              <div><strong>Курьерская доставка</strong><div class="co-sub">Расчётное время: 35–45 минут</div></div>
             </label>
-            <label style="flex: 1; border: 1px solid var(--gray-border); padding: 12px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; cursor: pointer;">
-              <input type="radio" name="delivery_type">
-              <div>
-                <strong>Пункт самовывоза</strong>
-                <div style="font-size: 12px; color: var(--text-muted);">ул. Студенческая, 10</div>
-              </div>
+            <label class="co-option" id="co-opt-pickup">
+              <input type="radio" name="delivery_type" value="pickup">
+              <div><strong>Пункт самовывоза</strong><div class="co-sub">ул. Студенческая, 10 — бесплатно</div></div>
             </label>
           </div>
-
-          <div class="form-group">
-            <label>Адрес доставки (улица, дом, квартира)</label>
-            <input type="text" value="г. Москва, ул. Ленина, д. 24, кв. 58">
-          </div>
-          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: var(--radius-md); font-size: 13px; color: #166534;">
-            ✓ Адрес входит в зону экспресс-доставки. Стоимость: <strong>0 ₽ (Бесплатно при заказе от 500 ₽)</strong>
+          <div id="co-address-box">
+            <div class="form-group">
+              <label for="co-address">Адрес доставки (город, улица, дом, квартира)</label>
+              <input type="text" id="co-address" placeholder="Например: г. Москва, ул. Ленина, д. 24, кв. 58" autocomplete="street-address">
+            </div>
+            <div id="co-delivery-note" class="co-note"></div>
           </div>
         </div>
 
-        <!-- Способ оплаты (ТЗ п.3.4, п.3.5) -->
-        <div style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+        <div class="profile-card">
           <h2 style="font-size: 18px; margin-bottom: 16px;">3. Способ оплаты</h2>
-          
-          <label style="border: 2px solid var(--primary); padding: 14px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; margin-bottom: 12px; cursor: pointer;">
-            <input type="radio" name="payment_method" checked>
-            <div>
-              <strong>Онлайн-оплата банковской картой (МИР, Visa, Mastercard)</strong>
-              <div style="font-size: 12px; color: var(--text-muted);">Безопасное соединение по протоколу HTTPS и 3D-Secure</div>
-            </div>
+          <label class="co-option co-option--on" id="co-pay-card" style="margin-bottom: 12px;">
+            <input type="radio" name="payment_method" value="card_online" checked>
+            <div><strong>Онлайн-оплата банковской картой (МИР, Visa, Mastercard)</strong><div class="co-sub">Безопасное соединение по протоколу HTTPS и 3D-Secure</div></div>
           </label>
-
-          <label style="border: 1px solid var(--gray-border); padding: 14px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; cursor: pointer;">
-            <input type="radio" name="payment_method">
-            <div>
-              <strong>Оплата при получении курьеру</strong>
-              <div style="font-size: 12px; color: var(--text-muted);">Наличными или через переносной терминал</div>
-            </div>
+          <label class="co-option" id="co-pay-cash">
+            <input type="radio" name="payment_method" value="cash_courier">
+            <div><strong>Оплата при получении</strong><div class="co-sub">Наличными или через переносной терминал</div></div>
           </label>
         </div>
-
       </div>
 
-      <!-- Сайдбар подтверждения заказа -->
-      <div style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+      <div class="profile-card" style="height: fit-content;">
         <h3 style="font-size: 18px; margin-bottom: 16px;">Ваш заказ</h3>
+        <div id="co-items" style="font-size: 13px; border-bottom: 1px solid var(--gray-border); padding-bottom: 12px; margin-bottom: 12px;"></div>
 
-        <div style="font-size: 13px; border-bottom: 1px solid var(--gray-border); padding-bottom: 12px; margin-bottom: 12px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span>Яблоки Краснодар (2 кг)</span>
-            <span>240 ₽</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span>Сыр Гауда (300г)</span>
-            <span>340 ₽</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span>Молоко 3.2% (2 шт)</span>
-            <span>178 ₽</span>
-          </div>
-        </div>
+        <div class="co-line" id="co-promo-line" style="display:none;"><span style="color: var(--text-muted);" id="co-promo-name"></span><span style="color: var(--accent);" id="co-discount"></span></div>
+        <div class="co-line"><span style="color: var(--text-muted);">Доставка</span><span id="co-delivery" style="color: var(--primary);"></span></div>
 
-        <div style="font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between;">
-          <span style="color: var(--text-muted);">Промокод: EDIK2026</span>
-          <span style="color: var(--accent);">-60 ₽</span>
-        </div>
-        <div style="font-size: 14px; margin-bottom: 16px; display: flex; justify-content: space-between;">
-          <span style="color: var(--text-muted);">Доставка</span>
-          <span style="color: var(--primary);">0 ₽</span>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; border-top: 1px solid var(--gray-border); padding-top: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 20px; border-top: 1px solid var(--gray-border); padding-top: 14px;">
           <span style="font-size: 18px; font-weight: 700;">Итого:</span>
-          <span style="font-size: 26px; font-weight: 800; color: var(--primary);">698 ₽</span>
+          <span id="co-total" style="font-size: 26px; font-weight: 800; color: var(--primary);"></span>
         </div>
 
-        <button class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px;" onclick="alert('Макет: Заказ №2026-104 успешно сформирован!')">Подтвердить и оплатить</button>
-        
+        <div id="co-error" class="auth-msg auth-msg--error" style="display:none;"></div>
+        <button type="button" id="co-submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px;">Подтвердить заказ</button>
+        <a href="cart.html" style="display:block; text-align:center; margin-top:10px; font-size:13px; color:var(--primary); font-weight:600;">← Изменить корзину</a>
+
         <p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 12px;">
           Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно 152-ФЗ РФ.
         </p>
@@ -160,7 +143,12 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
   </footer>
-
+  <script src="data/products.js"></script>
+  <script src="data/promocodes.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/checkout.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

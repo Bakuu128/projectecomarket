@@ -32,8 +32,7 @@
       <div class="header-actions">
         <button type="button" id="header-auth-btn" class="btn btn-outline btn-pill desktop-only">👤 Войти</button>
         <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
-        <button class="icon-btn desktop-only" title="Помощь">💬</button>
-        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="display:none; background:rgba(255,255,255,0.25); color:white; margin-left:2px;">0</span></a>
       </div>
     </div>
   </header>
@@ -42,68 +41,73 @@
   <div class="app-shell">
 
     <!-- Постоянный сайдбар категорий -->
-    <aside class="app-sidebar">
-      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
-      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
-      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
-      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
-      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
-      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
-      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
-      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
-      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
-      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
-      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
-      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
-      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
-    </aside>
+    <aside class="app-sidebar"></aside>
 
     <main class="app-main">
 
-      <!-- Заголовок в стиле "Доставка от 15 минут" -->
-      <section>
-        <h1 class="hero-title">Доставка <b>от 30 минут</b></h1>
-        <div class="scroll-row" id="promo-row"><!-- заполняется home.js из CATEGORIES --></div>
+      <!-- Главный баннер -->
+      <section class="hero" style="background-image:url('img/banners/hero.jpg')">
+        <div class="hero__body">
+          <span class="hero__pill">Натуральное <i>•</i> Свежее <i>•</i> Качественное</span>
+          <h1 class="hero__title">Свежие продукты —<br>у вашей двери</h1>
+          <p class="hero__delivery">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Доставка <b>от 30 минут</b>
+          </p>
+          <a href="catalog.html?discount=1" class="hero__btn">Смотреть предложения
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
       </section>
 
-      <!-- Акции -->
-      <section>
-        <div class="section-head">
-          <h2>Акции</h2>
-        </div>
-        <div class="deal-grid" id="deal-grid"><!-- заполняется home.js из CATEGORIES --></div>
-      </section>
+      <!-- Акции по категориям -->
+      <section class="promo-tiles" id="promo-tiles"><!-- заполняется home.js --></section>
 
-      <!-- Выгодная полка -->
+      <!-- Популярное сейчас -->
       <section>
         <div class="section-head">
-          <h2>Выгодная полка</h2>
-          <a href="catalog.html">Больше →</a>
+          <h2>Популярное сейчас</h2>
+          <a href="catalog.html">Все товары <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-        <div class="scroll-row" id="shelf-row">
-          <a href="catalog.html" class="shelf-cta">Посмотреть все товары →</a>
-          <!-- остальные карточки заполняются home.js из PRODUCTS -->
-        </div>
+        <div class="pop-grid" id="pop-grid"><!-- заполняется home.js из PRODUCTS (hit: true) --></div>
       </section>
 
     </main>
 
     <!-- Карточка адреса доставки -->
     <aside class="app-right">
-      <div class="delivery-card">
-        <h3>г. Москва, верно?</h3>
-        <p>Ассортимент и время доставки зависят от адреса.</p>
-        <div class="delivery-actions">
-          <button class="btn btn-primary btn-pill" style="flex:1;">Да, верно</button>
-          <button class="btn btn-outline btn-pill" style="flex:1;">Изменить</button>
+      <div class="delivery-card" id="delivery-card">
+        <div class="delivery-head">
+          <span class="delivery-pin"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#0f7a4a"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span>
+          <div>
+            <h3 id="delivery-title">Москва, центр</h3>
+            <p id="delivery-text">Доставка доступна в вашем районе</p>
+          </div>
+        </div>
+        <form id="delivery-form" style="display:none; margin-bottom:12px;">
+          <input type="text" id="delivery-input" placeholder="Город, улица, дом" class="delivery-input">
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-pill" style="flex:1;">Сохранить</button>
+            <button type="button" id="delivery-cancel" class="btn btn-outline btn-pill" style="flex:1;">Отмена</button>
+          </div>
+        </form>
+        <div class="delivery-actions" id="delivery-actions">
+          <button type="button" id="delivery-ok" class="delivery-btn" style="display:none;">Да, верно</button>
+          <button type="button" id="delivery-change" class="delivery-btn">Изменить
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="delivery-map">
-          <span class="pin">📍</span>
-          <div class="map-caption">✓ ул. Ленина, 24 — в зоне бесплатной доставки от 500 ₽</div>
+          <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="300" height="150" fill="#eef1ec"/>
+            <g fill="#e1e7de"><rect x="8" y="8" width="62" height="40" rx="4"/><rect x="82" y="8" width="70" height="40" rx="4"/><rect x="164" y="8" width="54" height="40" rx="4"/><rect x="232" y="8" width="60" height="40" rx="4"/><rect x="8" y="62" width="62" height="34" rx="4"/><rect x="164" y="62" width="54" height="34" rx="4"/><rect x="232" y="62" width="60" height="34" rx="4"/><rect x="8" y="110" width="90" height="34" rx="4"/><rect x="110" y="110" width="108" height="34" rx="4"/><rect x="232" y="110" width="60" height="34" rx="4"/></g>
+            <path d="M0 55 L300 55 M75 0 V150 M158 0 V150 M225 0 V150 M0 103 L300 103" stroke="#fff" stroke-width="7" fill="none"/>
+            <path d="M0 140 C80 110 160 90 300 30" stroke="#cfe3d6" stroke-width="5" fill="none"/>
+            <rect x="82" y="62" width="70" height="34" rx="4" fill="#d6ead9"/>
+          </svg>
+          <span class="pin"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 23s8-6.8 8-13a8 8 0 0 0-16 0c0 6.2 8 13 8 13z" fill="#0f7a4a"/><circle cx="12" cy="10" r="3.2" fill="#fff"/></svg></span>
         </div>
+        <div class="delivery-addr" id="delivery-addr">ул. Большая Дмитровка, 12с1</div>
+        <div class="delivery-caption" id="delivery-caption">Доставка: сегодня, от 30 минут</div>
       </div>
     </aside>
 
@@ -119,9 +123,11 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». Соответствует 152-ФЗ.
   </footer>
-
   <script src="data/products.js"></script>
+  <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/common.js"></script>
   <script src="js/home.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>

@@ -1,61 +1,35 @@
-// Подсветка активного пункта в левом сайдбаре категорий — на основе текущей страницы
-// и параметров ?cat=/?discount= в адресе, а не зашитая в HTML.
+// Подсветка активного пункта в левом меню категорий (и в мобильной ленте) по адресу страницы.
+// Пункт активен, если его список категорий data-cat совпадает с ?cat= (порядок не важен).
 (function () {
-  function findByHrefContains(items, needle) {
-    for (var i = 0; i < items.length; i++) {
-      var href = items[i].getAttribute('href');
-      if (href && href.indexOf(needle) !== -1) return items[i];
-    }
-    return null;
-  }
-
-  function findByText(items, text) {
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].textContent.indexOf(text) !== -1) return items[i];
-    }
-    return null;
-  }
-
   function getParam(name) {
-    try {
-      return new URLSearchParams(window.location.search).get(name);
-    } catch (e) {
-      return null;
-    }
+    try { return new URLSearchParams(window.location.search).get(name); } catch (e) { return null; }
   }
+  function norm(list) { return (list || '').split(',').filter(Boolean).sort().join(','); }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var sidebar = document.querySelector('.app-sidebar');
-    if (!sidebar) return;
-
-    var items = Array.prototype.slice.call(sidebar.querySelectorAll('a.cat-nav-item'));
+    var items = Array.prototype.slice.call(document.querySelectorAll('.cat-nav-item[data-cat], .cat-chip[data-cat]'));
     items.forEach(function (el) { el.classList.remove('active'); });
 
     var page = (window.location.pathname.split('/').pop() || 'index.html');
-    var target = null;
+    var want = null;
 
-    if (page === 'catalog.html' || page === '') {
+    if (page === 'catalog.html') {
       var cat = getParam('cat');
-      var discount = getParam('discount');
-      if (cat) {
-        target = findByHrefContains(items, 'cat=' + cat);
-      } else if (discount === '1') {
-        target = findByHrefContains(items, 'discount=1');
-      } else {
-        target = findByText(items, 'Хиты продаж');
-      }
+      if (cat) want = norm(cat);
     } else if (page === 'index.html') {
-      target = findByText(items, 'Собрали для вас');
+      want = norm('vegetables,fruits');
     } else if (page === 'product.html' && window.PRODUCTS) {
       var id = parseInt(getParam('id'), 10);
-      var p = null;
-      for (var j = 0; j < window.PRODUCTS.length; j++) {
-        if (window.PRODUCTS[j].id === id) { p = window.PRODUCTS[j]; break; }
-      }
-      if (p) target = findByHrefContains(items, 'cat=' + p.category);
+      var p = window.PRODUCTS.filter(function (x) { return x.id === id; })[0];
+      if (p) want = p.category;
     }
-    // На cart.html / profile.html нет «текущей категории» — сайдбар остаётся без подсветки.
+    if (!want) return;
 
-    if (target) target.classList.add('active');
+    var exact = items.filter(function (el) { return norm(el.getAttribute('data-cat')) === want; });
+    // для товара/одиночной категории ищем пункт, в список которого она входит
+    if (!exact.length) exact = items.filter(function (el) { return el.getAttribute('data-cat').split(',').indexOf(want) !== -1; });
+    exact.forEach(function (el) { el.classList.add('active'); });
+    var chip = document.querySelector('.cat-chip.active');
+    if (chip && chip.scrollIntoView) { try { chip.parentNode.scrollLeft = chip.offsetLeft - 16; } catch (e) {} }
   });
 })();

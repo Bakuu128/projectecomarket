@@ -3,9 +3,11 @@
 Раздаёт страницы сайта и даёт API регистрации, входа и личного кабинета (ТЗ п.3.1, 3.8, 5.1, 5.2).
 Запуск: python app.py  →  http://localhost:5000
 """
+import json
 import os
 import re
 import secrets
+from datetime import datetime
 
 import bcrypt
 import pymysql
@@ -41,6 +43,84 @@ def looks_like_phone(value: str) -> bool:
 
 
 PHONE_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '(', ''), ')', ''), '-', '')"
+
+
+# ---------------------------------------------------------------- каталог и промокоды (из data/*.js)
+FREE_DELIVERY_FROM = 500   # бесплатная доставка от суммы (должно совпадать с js/cart.js)
+DELIVERY_FEE = 99
+_js_cache = {}
+
+
+def load_js_array(filename, var_name):
+    """Читает массив window.<var_name> = [...] из data/<filename> — единый источник данных для сайта и сервера."""
+    path = os.path.join(BASE_DIR, "data", filename)
+    mtime = os.path.getmtime(path)
+    cached = _js_cache.get(path)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    text = open(path, encoding="utf-8").read()
+    start = text.index("[", text.index(f"window.{var_name}"))
+    data, _ = json.JSONDecoder().raw_decode(text[start:])
+    _js_cache[path] = (mtime, data)
+    return data
+
+
+def evaluate_promo(code, items, orders_count):
+    """Те же правила, что в js/cart.js. items: [{category, price, quantity}]. Возвращает (скидка, ошибка)."""
+    code = (code or "").strip().upper()
+    promo = next((p for p in load_js_array("promocodes.js", "PROMOCODES") if p["code"] == code), None)
+    if not promo:
+        return 0, "Промокод не найден"
+    if promo.get("newCustomerOnly") and orders_count > 0:
+        return 0, "Промокод доступен только новым покупателям"
+    subtotal = sum(i["price"] * i["quantity"] for i in items)
+    if subtotal < promo["minAmount"]:
+        return 0, f"Минимальная сумма заказа для этого промокода: {promo['minAmount']} ₽"
+    base = subtotal
+    if promo["type"] == "category":
+        base = sum(i["price"] * i["quantity"] for i in items if i["category"] == promo.get("category"))
+        if base == 0:
+            return 0, "В корзине нет товаров из нужной категории"
+    return int(round(base * promo["discount"] / 100)), None
+
+
+def ensure_order_items_table(cursor):
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS order_items (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            order_id INT NOT NULL,
+            product_id INT NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            price DECIMAL(10,2) NOT NULL,
+            quantity INT NOT NULL,
+            FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        """
+    )
+
+
+def attach_order_items(cursor, orders):
+    """Добавляет к заказам список позиций (если таблица ещё не создана — просто пустой список)."""
+    for o in orders:
+        o["items"] = []
+    if not orders:
+        return
+    try:
+        ids = [o["id"] for o in orders]
+        cursor.execute(
+            "SELECT order_id, product_id, name, price, quantity FROM order_items WHERE order_id IN (%s) ORDER BY id"
+            % ",".join(["%s"] * len(ids)),
+            ids,
+        )
+        by_order = {}
+        for row in cursor.fetchall():
+            row["price"] = float(row["price"])
+            by_order.setdefault(row["order_id"], []).append(row)
+        for o in orders:
+            o["items"] = by_order.get(o["id"], [])
+    except Exception as e:  # noqa: BLE001
+        print(f"[order_items недоступны]: {e}")
 
 
 def json_error(message, status):
@@ -212,6 +292,7 @@ def get_user_profile():
             orders = cursor.fetchall()
             for order in orders:
                 order["total_amount"] = float(order["total_amount"])
+            attach_order_items(cursor, orders)
 
         return jsonify({"success": True, "user": user, "orders": orders})
     except Exception as e:  # noqa: BLE001
@@ -278,6 +359,9 @@ def current_user():
         with conn.cursor() as cursor:
             cursor.execute("SELECT id, full_name, email, phone, role, address FROM users WHERE id = %s", (user_id,))
             user = cursor.fetchone()
+            if user:
+                cursor.execute("SELECT COUNT(*) AS n FROM orders WHERE user_id = %s AND status <> 'cancelled'", (user_id,))
+                user["orders_count"] = int(cursor.fetchone()["n"])
         if not user:
             session.clear()
             return jsonify({"authenticated": False})
@@ -401,6 +485,189 @@ def add_product_review(product_id):
     finally:
         if conn:
             conn.close()
+
+
+# ---------------------------------------------------------------- оформление заказа
+@app.route("/api/orders", methods=["POST"])
+def create_order():
+    user_id = current_user_id()
+    if not user_id:
+        return json_error("Войдите в аккаунт, чтобы оформить заказ", 401)
+
+    data = request.get_json(silent=True) or {}
+    delivery_type = data.get("delivery_type")
+    payment_method = data.get("payment_method")
+    if delivery_type not in ("courier", "pickup") or payment_method not in ("card_online", "cash_courier"):
+        return json_error("Выберите способ получения и оплаты", 400)
+
+    address = (data.get("address") or "").strip()
+    if delivery_type == "courier" and len(address) < 6:
+        return json_error("Укажите адрес доставки", 400)
+    if delivery_type == "pickup":
+        address = "Самовывоз: ул. Студенческая, 10"
+
+    # Цены берём из каталога на сервере — данным из браузера не доверяем
+    catalog = {p["id"]: p for p in load_js_array("products.js", "PRODUCTS")}
+    items = []
+    def _round(x):                      # как Math.round в js/cart.js
+        return int(x + 0.5)
+
+    for raw in data.get("items") or []:
+        try:
+            pid = int(raw.get("id"))
+            qty = float(raw.get("quantity"))
+        except (TypeError, ValueError, AttributeError):
+            return json_error("Некорректный состав корзины", 400)
+        product = catalog.get(pid)
+        if not product:
+            return json_error("Некорректное количество или товара нет в каталоге", 400)
+        sell = product.get("sell") or ("kg" if product.get("unit") == "кг" else "pcs")
+        name, price = product["name"], product["price"]
+        if sell == "kg":                # вес вводится вручную, цена — за 1 кг
+            w = round(qty * 10) / 10
+            if not (0.1 <= w <= 20):
+                return json_error("Вес должен быть от 0,1 до 20 кг", 400)
+            price = _round(product["price"] * w)
+            name = "%s (%s кг)" % (product["name"], ("%g" % w).replace(".", ","))
+            qty = 1
+        else:
+            if qty != int(qty) or not (1 <= qty <= 99):
+                return json_error("Некорректное количество или товара нет в каталоге", 400)
+            qty = int(qty)
+            if sell == "cm":            # размер пиццы в см: цена пропорциональна площади
+                try:
+                    size = int(raw.get("size"))
+                except (TypeError, ValueError):
+                    size = product.get("baseSize", 30)
+                if size not in product.get("sizes", []):
+                    return json_error("Недоступный размер", 400)
+                price = _round(product["price"] * (size / product.get("baseSize", 30)) ** 2 / 10) * 10
+                name = "%s, %d см" % (product["name"], size)
+        items.append({"id": pid, "name": name, "category": product["category"],
+                      "price": price, "quantity": qty})
+    if not items:
+        return json_error("Корзина пуста", 400)
+
+    subtotal = sum(i["price"] * i["quantity"] for i in items)
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) AS n FROM orders WHERE user_id = %s AND status <> 'cancelled'", (user_id,))
+            orders_count = int(cursor.fetchone()["n"])
+
+            discount = 0
+            promo = (data.get("promo") or "").strip()
+            if promo:
+                discount, error = evaluate_promo(promo, items, orders_count)
+                if error:
+                    return json_error(error, 400)
+
+            after_discount = max(0, subtotal - discount)
+            delivery = 0 if (delivery_type == "pickup" or after_discount >= FREE_DELIVERY_FROM) else DELIVERY_FEE
+            total = after_discount + delivery
+
+            ensure_order_items_table(cursor)
+            temp_number = "TMP-" + secrets.token_hex(8)
+            status = "paid" if payment_method == "card_online" else "packing"
+            cursor.execute(
+                """
+                INSERT INTO orders (user_id, order_number, delivery_address, delivery_type, payment_method, total_amount, status)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (user_id, temp_number, address, delivery_type, payment_method, total, status),
+            )
+            order_id = cursor.lastrowid
+            order_number = f"{datetime.now().year}-{order_id + 1000}"
+            cursor.execute("UPDATE orders SET order_number = %s WHERE id = %s", (order_number, order_id))
+            for i in items:
+                cursor.execute(
+                    "INSERT INTO order_items (order_id, product_id, name, price, quantity) VALUES (%s, %s, %s, %s, %s)",
+                    (order_id, i["id"], i["name"], i["price"], i["quantity"]),
+                )
+
+            # Сохраняем адрес в профиль, если он ещё не заполнен
+            if delivery_type == "courier":
+                cursor.execute("UPDATE users SET address = %s WHERE id = %s AND (address IS NULL OR address = '')", (address, user_id))
+
+        return jsonify({"success": True, "order_number": order_number, "total_amount": total,
+                        "discount": discount, "delivery": delivery})
+    except Exception as e:  # noqa: BLE001
+        print(f"[ERROR CREATE ORDER]: {e}")
+        return json_error("Не удалось сохранить заказ. Проверьте подключение к базе данных.", 500)
+    finally:
+        if conn:
+            conn.close()
+
+
+# ---------------------------------------------------------------- админ-панель
+def require_admin():
+    if session.get("user_role") != "admin":
+        return json_error("Доступно только администратору", 403)
+    return None
+
+
+@app.route("/api/admin/overview", methods=["GET"])
+def admin_overview():
+    denied = require_admin()
+    if denied:
+        return denied
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS revenue FROM orders "
+                "WHERE DATE(created_at) = CURDATE() AND status <> 'cancelled'"
+            )
+            today = cursor.fetchone()
+            cursor.execute("SELECT COUNT(*) AS n FROM reviews")
+            reviews = cursor.fetchone()["n"]
+            cursor.execute(
+                """
+                SELECT o.id, o.order_number, o.delivery_address, o.delivery_type, o.payment_method,
+                       o.total_amount, o.status, DATE_FORMAT(o.created_at, '%%d.%%m.%%Y %%H:%%i') AS created_date,
+                       u.full_name, u.phone
+                FROM orders o JOIN users u ON u.id = o.user_id
+                ORDER BY o.id DESC LIMIT 100
+                """
+            )
+            orders = cursor.fetchall()
+            for o in orders:
+                o["total_amount"] = float(o["total_amount"])
+            attach_order_items(cursor, orders)
+        return jsonify({"success": True, "orders_today": int(today["n"]), "revenue_today": float(today["revenue"]),
+                        "reviews_total": int(reviews), "orders": orders})
+    except Exception as e:  # noqa: BLE001
+        print(f"[ERROR ADMIN OVERVIEW]: {e}")
+        return json_error("Ошибка базы данных", 500)
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route("/api/admin/orders/<int:order_id>/status", methods=["POST"])
+def admin_set_order_status(order_id):
+    denied = require_admin()
+    if denied:
+        return denied
+    status = (request.get_json(silent=True) or {}).get("status")
+    if status not in ("paid", "packing", "delivering", "delivered", "cancelled"):
+        return json_error("Неизвестный статус", 400)
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cursor:
+            cursor.execute("UPDATE orders SET status = %s WHERE id = %s", (status, order_id))
+        return jsonify({"success": True})
+    except Exception as e:  # noqa: BLE001
+        print(f"[ERROR ADMIN STATUS]: {e}")
+        return json_error("Ошибка базы данных", 500)
+    finally:
+        if conn:
+            conn.close()
+
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.getenv("PORT", 5000)), debug=os.getenv("FLASK_DEBUG") == "1")

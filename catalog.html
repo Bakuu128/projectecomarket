@@ -29,36 +29,18 @@
       </div>
       <div class="header-actions">
         <a href="profile.html" class="btn btn-outline btn-pill desktop-only">Кабинет</a>
-        <button class="icon-btn desktop-only" title="Помощь">💬</button>
-        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="background:rgba(255,255,255,0.25); color:white; margin-left:2px;">3</span></a>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина <span class="badge" style="display:none; background:rgba(255,255,255,0.25); color:white; margin-left:2px;">0</span></a>
       </div>
     </div>
   </header>
 
   <div class="app-shell">
-    <aside class="app-sidebar">
-      <a href="index.html" class="cat-nav-item"><span class="cat-nav-icon">🎁</span>Собрали для вас</a>
-      <a href="catalog.html" class="cat-nav-item"><span class="cat-nav-icon">🔥</span>Хиты продаж</a>
-      <a href="catalog.html?discount=1" class="cat-nav-item"><span class="cat-nav-icon">🏷️</span>Скидки недели</a>
-      <a href="catalog.html?cat=vegetables" class="cat-nav-item"><span class="cat-nav-icon">🥕</span>Овощи и зелень</a>
-      <a href="catalog.html?cat=fruits" class="cat-nav-item"><span class="cat-nav-icon">🍎</span>Фрукты и ягоды</a>
-      <a href="catalog.html?cat=dairy" class="cat-nav-item"><span class="cat-nav-icon">🥛</span>Молоко, сыр и яйца</a>
-      <a href="catalog.html?cat=meat" class="cat-nav-item"><span class="cat-nav-icon">🥩</span>Мясо и птица</a>
-      <a href="catalog.html?cat=seafood" class="cat-nav-item"><span class="cat-nav-icon">🐟</span>Рыба и морепродукты</a>
-      <a href="catalog.html?cat=bread" class="cat-nav-item"><span class="cat-nav-icon">🥖</span>Хлеб и выпечка</a>
-      <a href="catalog.html?cat=frozen" class="cat-nav-item"><span class="cat-nav-icon">🧊</span>Заморозка</a>
-      <a href="catalog.html?cat=drinks" class="cat-nav-item"><span class="cat-nav-icon">💧</span>Вода и напитки</a>
-      <a href="catalog.html?cat=sweets" class="cat-nav-item"><span class="cat-nav-icon">🍬</span>Сладости и снеки</a>
-      <a href="catalog.html?cat=grocery" class="cat-nav-item"><span class="cat-nav-icon">🌾</span>Бакалея и крупы</a>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍱</span>Готовая еда<span class="cat-nav-soon-badge">скоро</span></span>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🍼</span>Детское питание<span class="cat-nav-soon-badge">скоро</span></span>
-      <span class="cat-nav-item cat-nav-item--soon"><span class="cat-nav-icon">🌱</span>Эко и веган<span class="cat-nav-soon-badge">скоро</span></span>
-    </aside>
+    <aside class="app-sidebar"></aside>
 
   <main class="app-main">
     <div style="margin-bottom: 4px;">
       <h1 style="font-size: 26px;">Каталог свежих продуктов</h1>
-      <p style="color: var(--text-muted); font-size: 14px;" id="catalog-count">Найдено 50 товаров</p>
+      <p style="color: var(--text-muted); font-size: 14px;" id="catalog-count"></p>
     </div>
 
     <div class="catalog-layout">
@@ -74,15 +56,13 @@
         <div class="filter-group">
           <h4>Цена (₽)</h4>
           <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-            <input type="number" placeholder="От 50" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
-            <input type="number" placeholder="До 2000" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
+            <input type="number" min="0" id="filter-price-min" placeholder="От" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
+            <input type="number" min="0" id="filter-price-max" placeholder="До" style="width: 50%; padding: 6px; border: 1px solid var(--gray-border); border-radius: 4px;">
           </div>
         </div>
 
         <div class="filter-group">
-          <h4>Наличие</h4>
-          <label class="filter-option"><input type="checkbox" checked> В наличии на складе</label>
-          <label class="filter-option"><input type="checkbox"> Доставка за 30 минут</label>
+          <h4>Акции</h4>
           <label class="filter-option"><input type="checkbox" id="filter-discount"> Только со скидкой</label>
         </div>
 
@@ -92,12 +72,13 @@
       <!-- Список товаров и пагинация -->
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <button type="button" id="filters-toggle" class="filters-toggle">Фильтры</button>
           <div style="font-size: 14px;">Сортировка:
             <select id="sort-select" style="padding: 6px 12px; border: 1px solid var(--gray-border); border-radius: 6px; background: white;">
-              <option>Сначала популярные</option>
-              <option>Сначала дешевые</option>
-              <option>Сначала дорогие</option>
-              <option>По рейтингу</option>
+              <option value="popular">Сначала популярные</option>
+              <option value="cheap">Сначала дешёвые</option>
+              <option value="expensive">Сначала дорогие</option>
+              <option value="rating">По рейтингу</option>
             </select>
           </div>
         </div>
@@ -121,11 +102,14 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
   </footer>
-
   <script src="data/products.js"></script>
+  <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/common.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("filters-toggle"),s=document.querySelector(".sidebar-filters");if(b&&s)b.addEventListener("click",function(){s.classList.toggle("open");});});</script>
 </body>
 </html>

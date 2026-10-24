@@ -53,6 +53,9 @@
         '    <span class="order-card__date">от ' + esc(o.created_date) + '</span></div>' +
         '    <span class="badge ' + st.cls + '">' + esc(st.text) + '</span>' +
         '  </div>' +
+        (o.items && o.items.length
+          ? '  <div class="order-card__addr"><strong>Состав:</strong> ' + o.items.map(function (i) { return esc(i.name) + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(', ') + '</div>'
+          : '') +
         '  <div class="order-card__addr"><strong>Адрес:</strong> ' + esc(o.delivery_address) +
         '  (' + (o.delivery_type === 'courier' ? 'курьер' : 'самовывоз') + ')</div>' +
         '  <div class="order-card__foot">' +

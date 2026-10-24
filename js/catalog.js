@@ -6,6 +6,9 @@
     sort: 'popular',
     page: 1,
     discountOnly: false,
+    q: '',
+    min: null,
+    max: null,
   };
 
   function money(n) {
@@ -24,6 +27,12 @@
     }
     if (state.discountOnly) {
       list = list.filter(p => !!p.discount);
+    }
+    if (state.min !== null) list = list.filter(p => p.price >= state.min);
+    if (state.max !== null) list = list.filter(p => p.price <= state.max);
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      list = list.filter(p => (p.name + ' ' + (p.ptype || '') + ' ' + (p.desc || '')).toLowerCase().indexOf(q) !== -1);
     }
     switch (state.sort) {
       case 'cheap':
@@ -101,22 +110,23 @@
       '    <div class="product-kcal">🔥 ' + p.kcal + ' ккал / 100 г</div>' +
       '    <div class="product-bottom">' +
       '      <div class="price-box">' +
-      '        <span class="current-price">' + money(p.price) + ' ₽ <small style="font-size:11px;font-weight:400;color:#64748b;">/ ' + p.unit + '</small></span>' +
-      (op ? '        <span class="old-price">' + money(op) + ' ₽</span>' : '') +
+      '        <span class="current-price">' + (p.sell === 'cm' ? 'от ' + money(window.EcoCart.sizePrice(p, p.sizes[0])) + ' ₽ <small style="font-size:11px;font-weight:400;color:#64748b;">/ ' + p.sizes[0] + '–' + p.sizes[p.sizes.length - 1] + ' см</small>' : money(p.price) + ' ₽ <small style="font-size:11px;font-weight:400;color:#64748b;">/ ' + p.unit + '</small>') + '</span>' +
+      (op && p.sell !== 'cm' ? '        <span class="old-price">' + money(op) + ' ₽</span>' : '') +
       '      </div>' +
-      '      <button type="button" class="btn btn-outline" style="padding: 8px 12px;" onclick="handleAddToCart(' + p.id + ')">+ В корзину</button>' +
+      '      ' + window.EcoCart.controlHTML(p.id) +
       '    </div>' +
       '  </div>' +
       '</div>'
     );
   }
 
-  window.handleAddToCart = function(id) {
-    const product = window.PRODUCTS.find(p => p.id === id);
-    if (product && window.EcoCart) {
-      window.EcoCart.addItem(product, 1);
-    }
-  };
+  function productWord(n) {
+    const n10 = n % 10, n100 = n % 100;
+    if (n100 >= 11 && n100 <= 14) return 'товаров';
+    if (n10 === 1) return 'товар';
+    if (n10 >= 2 && n10 <= 4) return 'товара';
+    return 'товаров';
+  }
 
   function reviewWord(n) {
     const n10 = n % 10, n100 = n % 100;
@@ -160,20 +170,25 @@
     if (!grid) return;
 
     const filtered = getFiltered();
-    if (countEl) countEl.textContent = filtered.length;
+    if (countEl) {
+      const n = filtered.length;
+      countEl.textContent = n ? 'Найдено ' + n + ' ' + productWord(n) : 'Ничего не найдено — измените фильтры или запрос';
+    }
 
     const start = (state.page - 1) * PAGESIZE;
     const pageItems = filtered.slice(start, start + PAGESIZE);
-    grid.innerHTML = pageItems.map(cardHTML).join('');
+    grid.innerHTML = pageItems.length
+      ? pageItems.map(cardHTML).join('')
+      : '<div style="grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--text-muted);"><div style="font-size:44px;margin-bottom:8px;">🔍</div>Товаров по вашему запросу не нашлось</div>';
     renderPagination(filtered.length);
+    if (window.EcoCart) window.EcoCart.refreshControls();
   }
 
   function wireSort() {
     const select = document.getElementById('sort-select');
     if (!select) return;
     select.addEventListener('change', () => {
-      const map = ['popular', 'cheap', 'expensive', 'rating'];
-      state.sort = map[select.value] || 'popular';
+      state.sort = select.value || 'popular';
       state.page = 1;
       renderGrid();
     });
@@ -185,6 +200,12 @@
     resetBtn.addEventListener('click', () => {
       state.categories.clear();
       state.discountOnly = false;
+      state.q = '';
+      state.min = null;
+      state.max = null;
+      const qInput = document.querySelector('.search-bar input');
+      if (qInput) qInput.value = '';
+      ['filter-price-min', 'filter-price-max'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       state.page = 1;
       const discountBox = document.getElementById('filter-discount');
       if (discountBox) discountBox.checked = false;
@@ -204,12 +225,31 @@
     });
   }
 
+  function wirePriceAndSearch() {
+    const toNum = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+    const minEl = document.getElementById('filter-price-min');
+    const maxEl = document.getElementById('filter-price-max');
+    const prices = window.PRODUCTS.map(p => p.price);
+    if (minEl) minEl.placeholder = 'От ' + Math.min.apply(null, prices);
+    if (maxEl) maxEl.placeholder = 'До ' + Math.max.apply(null, prices);
+    const onPrice = () => { state.min = toNum(minEl.value); state.max = toNum(maxEl.value); state.page = 1; renderGrid(); };
+    if (minEl) minEl.addEventListener('input', onPrice);
+    if (maxEl) maxEl.addEventListener('input', onPrice);
+
+    const search = document.querySelector('.search-bar input');
+    if (search) {
+      search.addEventListener('input', () => { state.q = search.value.trim(); state.page = 1; renderGrid(); });
+    }
+  }
+
   function applyUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
+      state.q = (params.get('q') || '').trim();
       const cat = params.get('cat');
-      if (cat && window.CATEGORIES.some(c => c.id === cat)) {
-        state.categories.add(cat);
+      const catList = (cat || '').split(',').filter(id => window.CATEGORIES.some(c => c.id === id));
+      if (catList.length) {
+        catList.forEach(id => state.categories.add(id));
       }
       if (params.get('discount') === '1') {
         state.discountOnly = true;
@@ -225,5 +265,6 @@
     wireSort();
     wireResetApply();
     wireDiscountFilter();
+    wirePriceAndSearch();
   });
 })();
