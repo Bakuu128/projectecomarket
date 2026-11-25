@@ -82,6 +82,12 @@
     if (String($('co-phone').value).replace(/\D/g, '').length < 10) return showError('Укажите корректный номер телефона');
     if (!pickup && address.length < 6) return showError('Укажите адрес доставки');
 
+    var D = window.EcoDelivery || { lat: null, lng: null, inZone: false };
+    if (!pickup) {
+      if (D.lat === null) return showError('Найдите адрес на карте или кликните по нужной точке');
+      if (!D.inZone) return showError('Адрес вне зоны доставки. Выберите другой адрес или самовывоз');
+    }
+
     var btn = $('co-submit');
     btn.disabled = true; btn.textContent = 'Оформляем…';
     fetch('/api/orders', {
@@ -93,6 +99,8 @@
         delivery_type: val('delivery_type'),
         payment_method: val('payment_method'),
         address: address,
+        lat: pickup ? null : D.lat,
+        lng: pickup ? null : D.lng,
         name: $('co-name').value.trim(),
         phone: $('co-phone').value.trim()
       })
@@ -102,7 +110,8 @@
         if (r.d.success) {
           try { if (!pickup) localStorage.setItem('eco_address', address); } catch (e) {}
           $('co-done-number').textContent = r.d.order_number;
-          $('co-done-text').textContent = 'Сумма заказа: ' + c.money(r.d.total_amount) + ' ₽. Статус заказа можно отслеживать в личном кабинете.';
+          var etaText = (!pickup && D.minutes) ? ' Ожидаемое время доставки: ' + D.minutes + '–' + (D.minutes + 10) + ' минут.' : '';
+          $('co-done-text').textContent = 'Сумма заказа: ' + c.money(r.d.total_amount) + ' ₽.' + etaText + ' Статус заказа можно отслеживать в личном кабинете.';
           $('co-done').style.display = 'block'; $('co-main').style.display = 'none'; $('co-empty').style.display = 'none';
           c.clear();
         } else if (r.status === 401) {
