@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Оформление заказа — ЭкоМаркет</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
@@ -80,7 +81,7 @@
           <div class="co-two" style="margin-bottom: 16px;">
             <label class="co-option co-option--on" id="co-opt-courier">
               <input type="radio" name="delivery_type" value="courier" checked>
-              <div><strong>Курьерская доставка</strong><div class="co-sub">Расчётное время: 35–45 минут</div></div>
+              <div><strong>Курьерская доставка</strong><div class="co-sub" id="co-eta-sub">Укажите адрес на карте</div></div>
             </label>
             <label class="co-option" id="co-opt-pickup">
               <input type="radio" name="delivery_type" value="pickup">
@@ -92,6 +93,9 @@
               <label for="co-address">Адрес доставки (город, улица, дом, квартира)</label>
               <input type="text" id="co-address" placeholder="Например: г. Москва, ул. Ленина, д. 24, кв. 58" autocomplete="street-address">
             </div>
+            <button type="button" id="co-find" class="btn btn-outline btn-pill" style="margin-bottom:10px;">Найти на карте</button>
+            <div id="co-map" style="height:300px; border-radius:12px; margin-bottom:10px;"></div>
+            <div id="co-eta" class="co-note">Введите адрес и нажмите «Найти на карте» или кликните по карте.</div>
             <div id="co-delivery-note" class="co-note"></div>
           </div>
         </div>
@@ -143,11 +147,13 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
   </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="data/products.js"></script>
   <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/delivery.js"></script>
   <script src="js/checkout.js"></script>
   <script src="js/auth.js"></script>
 </body>
