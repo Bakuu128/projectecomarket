@@ -4,6 +4,7 @@
 Запуск: python app.py  →  http://localhost:5000
 """
 import json
+import math
 import os
 import re
 import secrets
@@ -48,7 +49,23 @@ PHONE_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '(', ''), ')', '')
 # ---------------------------------------------------------------- каталог и промокоды (из data/*.js)
 FREE_DELIVERY_FROM = 500   # бесплатная доставка от суммы (должно совпадать с js/cart.js)
 DELIVERY_FEE = 99
+
+# Зона доставки (должна совпадать с js/delivery.js)
+STORE_LAT, STORE_LNG = 55.7558, 37.6173   # координаты склада
+ZONE_RADIUS_KM = 7                         # радиус зоны доставки, км
+PREP_MIN = 15                              # сборка заказа, мин
+BUFFER_MIN = 5                             # запас времени, мин
+AVG_SPEED_KMH = 25                         # средняя скорость курьера для запасного расчёта
+
 _js_cache = {}
+
+
+def distance_km(lat1, lng1, lat2, lng2):
+    """Расстояние между двумя точками по прямой (формула гаверсинусов), км."""
+    r, p = 6371, math.pi / 180
+    a = (math.sin((lat2 - lat1) * p / 2) ** 2
+         + math.cos(lat1 * p) * math.cos(lat2 * p) * math.sin((lng2 - lng1) * p / 2) ** 2)
+    return 2 * r * math.asin(math.sqrt(a))
 
 
 def load_js_array(filename, var_name):
@@ -487,6 +504,26 @@ def add_product_review(product_id):
             conn.close()
 
 
+# ---------------------------------------------------------------- доставка: зона и время
+@app.route("/api/delivery/estimate", methods=["POST"])
+def delivery_estimate():
+    """Проверка зоны доставки и запасной расчёт времени по расстоянию (без внешних сервисов)."""
+    data = request.get_json(silent=True) or {}
+    try:
+        lat, lng = float(data.get("lat")), float(data.get("lng"))
+    except (TypeError, ValueError):
+        return json_error("Не указаны координаты адреса", 400)
+
+    dist = distance_km(STORE_LAT, STORE_LNG, lat, lng)
+    in_zone = dist <= ZONE_RADIUS_KM
+    minutes = None
+    if in_zone:
+        road = math.ceil(dist * 1.3 / AVG_SPEED_KMH * 60)
+        minutes = PREP_MIN + road + BUFFER_MIN
+    return jsonify({"success": True, "in_zone": in_zone, "distance_km": round(dist, 2),
+                    "minutes": minutes, "max_radius_km": ZONE_RADIUS_KM})
+
+
 # ---------------------------------------------------------------- оформление заказа
 @app.route("/api/orders", methods=["POST"])
 def create_order():
@@ -505,6 +542,15 @@ def create_order():
         return json_error("Укажите адрес доставки", 400)
     if delivery_type == "pickup":
         address = "Самовывоз: ул. Студенческая, 10"
+
+    # Зона доставки проверяется на сервере — данным из браузера не доверяем
+    if delivery_type == "courier":
+        try:
+            lat, lng = float(data.get("lat")), float(data.get("lng"))
+        except (TypeError, ValueError):
+            return json_error("Укажите адрес доставки на карте", 400)
+        if distance_km(STORE_LAT, STORE_LNG, lat, lng) > ZONE_RADIUS_KM:
+            return json_error("Адрес вне зоны доставки", 400)
 
     # Цены берём из каталога на сервере — данным из браузера не доверяем
     catalog = {p["id"]: p for p in load_js_array("products.js", "PRODUCTS")}
