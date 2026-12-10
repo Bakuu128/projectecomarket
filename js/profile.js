@@ -1,12 +1,8 @@
 // ЭкоМаркет — личный кабинет покупателя (ТЗ п.3.8, 5.2): профиль, история заказов, редактирование.
 (function () {
-  function $(id) { return document.getElementById(id); }
+  var $ = window.EcoUtils.byId;
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  var esc = window.EcoUtils.esc;
 
   function formatPhone(p) {
     var d = String(p || '').replace(/\D/g, '');
@@ -16,9 +12,7 @@
     return p || '';
   }
 
-  function money(n) {
-    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  }
+  var money = window.EcoUtils.money;
 
   var STATUS = {
     paid:       { text: 'Оплачен',                cls: 'badge-success' },

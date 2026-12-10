@@ -1,12 +1,8 @@
 // js/admin.js — админ-панель: сводка и заказы из базы, каталог из data/products.js.
 (function () {
-  var $ = function (id) { return document.getElementById(id); };
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function money(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  var $ = window.EcoUtils.byId;
+  var esc = window.EcoUtils.esc;
+  var money = window.EcoUtils.money;
   function phone(p) {
     var d = String(p || '').replace(/\D/g, '');
     return d.length === 11 ? '+7 (' + d.slice(1, 4) + ') ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9) : (p || '');

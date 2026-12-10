@@ -6,6 +6,8 @@
   <title>Оформление заказа — ЭкоМаркет</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="fx.css">
 </head>
 <body>
 
@@ -63,11 +65,11 @@
           <div class="co-two">
             <div class="form-group">
               <label for="co-name">Имя и Фамилия</label>
-              <input type="text" id="co-name" autocomplete="name">
+              <input type="text" id="co-name" maxlength="150" autocomplete="name">
             </div>
             <div class="form-group">
               <label for="co-phone">Номер телефона для SMS-уведомлений</label>
-              <input type="text" id="co-phone" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+              <input type="text" id="co-phone" maxlength="30" placeholder="+7 (999) 000-00-00" autocomplete="tel">
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -91,10 +93,10 @@
           <div id="co-address-box">
             <div class="form-group">
               <label for="co-address">Адрес доставки (город, улица, дом, квартира)</label>
-              <input type="text" id="co-address" placeholder="Например: г. Москва, ул. Ленина, д. 24, кв. 58" autocomplete="street-address">
+              <input type="text" id="co-address" maxlength="255" placeholder="Например: г. Москва, ул. Ленина, д. 24, кв. 58" autocomplete="street-address">
             </div>
             <button type="button" id="co-find" class="btn btn-outline btn-pill" style="margin-bottom:10px;">Найти на карте</button>
-            <div id="co-map" style="height:300px; border-radius:12px; margin-bottom:10px;"></div>
+            <div id="co-map" style="height:300px; border-radius:12px; isolation:isolate; margin-bottom:10px;"></div>
             <div id="co-eta" class="co-note">Введите адрес и нажмите «Найти на карте» или кликните по карте.</div>
             <div id="co-delivery-note" class="co-note"></div>
           </div>
@@ -148,13 +150,18 @@
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
   </footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+  <script src="js/utils.js"></script>
   <script src="data/products.js"></script>
   <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/delivery.js"></script>
   <script src="js/checkout.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

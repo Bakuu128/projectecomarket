@@ -1,8 +1,6 @@
 // js/product.js — Карточка товара: читает ?id=, корзина и живые отзывы
 (function () {
-  function money(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
-  }
+  function money(n) { return window.EcoUtils.money(n) + ' ₽'; }
 
   function getIdFromUrl() {
     try {
@@ -170,11 +168,7 @@
     }
   });
 
-  function esc(t) {
-    return String(t == null ? '' : t).replace(/[&<>"']/g, function (ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-    });
-  }
+  var esc = window.EcoUtils.esc;
 
   function reviewHTML(name, stars, meta, text) {
     return '' +

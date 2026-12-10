@@ -33,7 +33,7 @@
     '  <p style="margin-top:14px; font-size:11px; color:#94a3b8; text-align:center;">Входя на сайт, вы соглашаетесь с условиями 152-ФЗ и политикой конфиденциальности.</p>' +
     '</div>';
 
-  function $(id) { return document.getElementById(id); }
+  var $ = window.EcoUtils.byId;
 
   function api(url, options) {
     return fetch(url, options).then(function (res) {

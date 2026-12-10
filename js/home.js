@@ -1,7 +1,7 @@
 // Главная страница: акционные плитки, «Популярное сейчас» и карточка доставки — всё из data/products.js.
 (function () {
-  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  var money = window.EcoUtils.money;
+  var esc = window.EcoUtils.esc;
   var ARROW = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var HEART = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.5S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6C20.5 15 12 20.5 12 20.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
@@ -64,7 +64,7 @@
 
   // Карточка адреса: по умолчанию демо-адрес, дальше — адрес из профиля или введённый вручную (хранится в браузере)
   function renderDelivery() {
-    var $ = function (id) { return document.getElementById(id); };
+    var $ = window.EcoUtils.byId;
     if (!$('delivery-card')) return;
     var KEY = 'eco_address', OK = 'eco_address_ok', DEMO = 'ул. Большая Дмитровка, 12с1';
     function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -74,9 +74,10 @@
     function paint() {
       var addr = cur();
       var confirmed = !!addr && get(OK) === addr;
-      $('delivery-title').textContent = (function () { try { return localStorage.getItem('eco_city') || 'Москва'; } catch (e) { return 'Москва'; } })() + ', центр';
+      $('delivery-title').textContent = 'Москва, центр';
       $('delivery-text').textContent = addr && !confirmed ? 'Это верный адрес доставки?' : 'Доставка доступна в вашем районе';
       $('delivery-addr').textContent = addr || DEMO;
+      if (window.EcoMap) window.EcoMap.showAddress(addr || DEMO);
       $('delivery-ok').style.display = addr && !confirmed ? '' : 'none';
       $('delivery-caption').textContent = 'Доставка: сегодня, от 30 минут · бесплатно от 500 ₽';
     }
@@ -96,7 +97,6 @@
     $('delivery-ok').onclick = function () { set(OK, cur()); paint(); };
     paint();
     document.addEventListener('ecoauth:ready', paint);
-    document.addEventListener('ecocity:change', paint);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

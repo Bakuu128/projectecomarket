@@ -11,9 +11,7 @@
     max: null,
   };
 
-  function money(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  }
+  var money = window.EcoUtils.money;
 
   function oldPrice(price, discount) {
     if (!discount) return null;
@@ -179,6 +177,8 @@
     const pageItems = filtered.slice(start, start + PAGESIZE);
     grid.innerHTML = pageItems.length
       ? pageItems.map(cardHTML).join('')
+      : state.categories.size === 1 && state.categories.has('christmas') && !state.q
+      ? '<div class="cat-empty"><div style="font-size:44px">🎄</div>В этой категории пока нет товаров. Скоро они появятся!</div>'
       : '<div style="grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--text-muted);"><div style="font-size:44px;margin-bottom:8px;">🔍</div>Товаров по вашему запросу не нашлось</div>';
     renderPagination(filtered.length);
     if (window.EcoCart) window.EcoCart.refreshControls();

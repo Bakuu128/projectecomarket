@@ -1,12 +1,11 @@
-
 // js/delivery.js — карта доставки, проверка зоны и расчёт времени доставки.
 (function () {
   var STORE = [55.7558, 37.6173];   // координаты склада (должны совпадать с STORE_LAT/STORE_LNG в app.py)
   var RADIUS_KM = 7;                // радиус зоны доставки (как ZONE_RADIUS_KM в app.py)
   var PREP_MIN = 15;                // сборка заказа, мин
   var BUFFER_MIN = 5;               // запас времени, мин
-  var $ = function (id) { return document.getElementById(id); };
-  var map, marker;
+  var $ = window.EcoUtils.byId;
+  var map, marker, foundByText = false;
 
   var state = window.EcoDelivery = { lat: null, lng: null, inZone: false, minutes: null };
 
@@ -40,6 +39,7 @@
   }
 
   function setPoint(lat, lng) {
+    foundByText = false;
     state.lat = lat;
     state.lng = lng;
     if (marker) marker.setLatLng([lat, lng]);
@@ -55,6 +55,7 @@
 
     show('Считаем время доставки…');
     roadMinutes(lat, lng).then(function (road) {
+      if (state.lat !== lat || state.lng !== lng) return;
       var total = PREP_MIN + road + BUFFER_MIN;
       state.minutes = total;
       var text = total + '–' + (total + 10) + ' минут';
@@ -67,26 +68,37 @@
     var q = $('co-address').value.trim();
     if (q.length < 6) { show('Введите адрес полностью', true); return; }
     show('Ищем адрес…');
-    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (!res.length) { show('Адрес не найден. Уточните его или кликните по карте.', true); return; }
-        var lat = parseFloat(res[0].lat), lng = parseFloat(res[0].lon);
-        map.setView([lat, lng], 15);
-        setPoint(lat, lng);
+    window.EcoMap.geocode(q)
+      .then(function (p) {
+        if ($('co-address').value.trim() !== q) return;   // адрес уже изменили
+        if (!p) { show('Адрес не найден. Уточните его или кликните по карте.', true); return; }
+        map.setView(p, 15);
+        setPoint(p[0], p[1]);
+        foundByText = true;
       })
       .catch(function () { show('Не удалось найти адрес. Кликните по карте.', true); });
   }
 
+  // Текст адреса изменили после поиска — старая точка больше не годится
+  function resetFound() {
+    if (!foundByText) return;
+    foundByText = false;
+    state.lat = state.lng = state.minutes = null;
+    state.inZone = false;
+    if (marker) { marker.remove(); marker = null; }
+    $('co-eta-sub').textContent = 'Укажите адрес на карте';
+    show('Адрес изменён. Нажмите «Найти на карте» ещё раз.');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     map = L.map('co-map').setView(STORE, 11);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    window.EcoMap.addTiles(map);
     L.marker(STORE).addTo(map).bindTooltip('Склад ЭкоМаркет');
     L.circle(STORE, { radius: RADIUS_KM * 1000, color: '#2e7d32', fillOpacity: 0.08 }).addTo(map);
 
     map.on('click', function (e) { setPoint(e.latlng.lat, e.latlng.lng); });
     $('co-find').addEventListener('click', geocode);
+    $('co-address').addEventListener('input', resetFound);
     $('co-address').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); geocode(); }
     });

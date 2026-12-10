@@ -1,6 +1,6 @@
 // js/checkout.js — оформление заказа: товары из корзины, данные из профиля, отправка на сервер.
 (function () {
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = window.EcoUtils.byId;
   var E = function () { return window.EcoCart; };
   var user = null;
 

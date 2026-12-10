@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Карточка товара — ЭкоМаркет</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fx.css">
 </head>
 <body>
 
@@ -121,7 +122,7 @@
             </div>
             <div class="form-group">
               <label for="review-comment-text">Комментарий</label>
-              <textarea id="review-comment-text" rows="3" placeholder="Расскажите о вкусе, свежести и доставке..." required></textarea>
+              <textarea id="review-comment-text" maxlength="1000" rows="3" placeholder="Расскажите о вкусе, свежести и доставке..." required></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-pill" style="width: 100%; font-size: 13px;">Опубликовать отзыв</button>
           </form>
@@ -143,6 +144,7 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
   </footer>
+  <script src="js/utils.js"></script>
   <script src="data/products.js"></script>
   <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
@@ -151,5 +153,6 @@
   <script src="js/product.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

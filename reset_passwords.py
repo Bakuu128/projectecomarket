@@ -1,20 +1,22 @@
+"""Задаёт новый пароль тестовым аккаунтам. Пароль вводится с клавиатуры и в коде не хранится."""
+from getpass import getpass
+
 import bcrypt
+
 from db import get_db_connection
 
-password = "password123"
-salt = bcrypt.gensalt()
-hashed = bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+password = getpass("Новый пароль для тестовых аккаунтов (8-72 символа): ")
+if not 8 <= len(password.encode("utf-8")) <= 72:
+    raise SystemExit("Пароль должен быть от 8 до 72 символов")
+hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
-print(f"Сгенерирован новый bcrypt-хеш: {hashed}")
-
+conn = get_db_connection()
 try:
-    conn = get_db_connection()
     with conn.cursor() as cursor:
-        cursor.execute("""
-            UPDATE users 
-            SET password_hash = %s 
-            WHERE email IN ('admin@market.ru', 'eduard@example.ru')
-        """, (hashed,))
-    print("✓ Пароли для admin@market.ru и eduard@example.ru успешно обновлены на 'password123'!")
-except Exception as e:
-    print(f"Ошибка обновления БД: {e}")
+        cursor.execute(
+            "UPDATE users SET password_hash = %s WHERE email IN ('admin@market.ru', 'eduard@example.ru')",
+            (hashed,),
+        )
+    print("Пароли обновлены")
+finally:
+    conn.close()

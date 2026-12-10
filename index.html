@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ЭкоМаркет — Интернет-магазин продуктов питания</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="fx.css">
 </head>
 <body>
 
@@ -46,7 +49,9 @@
     <main class="app-main">
 
       <!-- Главный баннер -->
-      <section class="hero" style="background-image:url('img/banners/hero.jpg')">
+      <div class="slider">
+      <div class="slider__track">
+      <section class="hero" style="background-image:url('img/banners/hero-christmas.jpg')">
         <div class="hero__body">
           <span class="hero__pill">Натуральное <i>•</i> Свежее <i>•</i> Качественное</span>
           <h1 class="hero__title">Свежие продукты —<br>у вашей двери</h1>
@@ -59,6 +64,16 @@
           </a>
         </div>
       </section>
+      <section class="hero hero--table" style="background-image:url('img/banners/christmas-table.jpg')">
+        <div class="hero__body">
+          <span class="hero__pill">Новая категория</span>
+          <h2 class="hero__title">Продукты к<br>рождественскому столу</h2>
+          <p class="hero__delivery">Всё для праздничного ужина</p>
+          <a href="catalog.html?cat=christmas" class="hero__btn">Открыть категорию</a>
+        </div>
+      </section>
+      </div>
+      </div>
 
       <!-- Акции по категориям -->
       <section class="promo-tiles" id="promo-tiles"><!-- заполняется home.js --></section>
@@ -96,16 +111,7 @@
           <button type="button" id="delivery-change" class="delivery-btn">Изменить
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <div class="delivery-map">
-          <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="300" height="150" fill="#eef1ec"/>
-            <g fill="#e1e7de"><rect x="8" y="8" width="62" height="40" rx="4"/><rect x="82" y="8" width="70" height="40" rx="4"/><rect x="164" y="8" width="54" height="40" rx="4"/><rect x="232" y="8" width="60" height="40" rx="4"/><rect x="8" y="62" width="62" height="34" rx="4"/><rect x="164" y="62" width="54" height="34" rx="4"/><rect x="232" y="62" width="60" height="34" rx="4"/><rect x="8" y="110" width="90" height="34" rx="4"/><rect x="110" y="110" width="108" height="34" rx="4"/><rect x="232" y="110" width="60" height="34" rx="4"/></g>
-            <path d="M0 55 L300 55 M75 0 V150 M158 0 V150 M225 0 V150 M0 103 L300 103" stroke="#fff" stroke-width="7" fill="none"/>
-            <path d="M0 140 C80 110 160 90 300 30" stroke="#cfe3d6" stroke-width="5" fill="none"/>
-            <rect x="82" y="62" width="70" height="34" rx="4" fill="#d6ead9"/>
-          </svg>
-          <span class="pin"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 23s8-6.8 8-13a8 8 0 0 0-16 0c0 6.2 8 13 8 13z" fill="#0f7a4a"/><circle cx="12" cy="10" r="3.2" fill="#fff"/></svg></span>
-        </div>
+        <div class="delivery-map" id="home-map"></div>
         <div class="delivery-addr" id="delivery-addr">ул. Большая Дмитровка, 12с1</div>
         <div class="delivery-caption" id="delivery-caption">Доставка: сегодня, от 30 минут</div>
       </div>
@@ -123,6 +129,11 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». Соответствует 152-ФЗ.
   </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/map.js"></script>
   <script src="data/products.js"></script>
   <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
@@ -131,5 +142,6 @@
   <script src="js/home.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

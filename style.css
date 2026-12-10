@@ -527,21 +527,6 @@ th {
   background: white;
 }
 
-.cat-nav-item--soon {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.cat-nav-item--soon .cat-nav-soon-badge {
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: #f1f5f9;
-  border-radius: var(--radius-pill);
-  padding: 2px 7px;
-}
-
 .app-main {
   flex: 1;
   min-width: 0;
@@ -818,7 +803,7 @@ body { background: var(--gray-bg); }
 .search-bar input { background: #eef0ee; padding: 13px 16px 13px 46px; font-size: 14px; }
 .search-bar input::placeholder { color: #64748b; }
 .header-actions { gap: 22px; }
-.city-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-main); white-space: nowrap; }
+.city-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: default; font-size: 14px; font-weight: 600; color: var(--text-main); white-space: nowrap; }
 #header-auth-btn { border: 0; background: none; box-shadow: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); padding: 6px 2px; white-space: nowrap; }
 #header-auth-btn:hover { background: none; color: var(--primary); }
 #header-auth-btn::before {
@@ -837,11 +822,8 @@ body { background: var(--gray-bg); }
 .cat-nav-item.active { background: var(--primary-light); color: var(--text-main); }
 .cat-nav-icon { width: 30px; height: 30px; flex: 0 0 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; background: none; border-radius: 50%; }
 .cat-nav-icon img { width: 30px; height: 30px; object-fit: contain; }
-.cat-nav-icon--emoji { border-radius: 10px; font-size: 16px; }
 .cat-nav-item.active .cat-nav-icon { background: none; }
 .cat-nav-label { flex: 1; min-width: 0; line-height: 1.2; }
-.cat-nav-item--soon { opacity: .6; cursor: default; }
-.cat-nav-item--soon:hover { background: none; }
 .app-right { width: 300px; }
 
 /* мобильная лента категорий */
@@ -912,7 +894,7 @@ body { background: var(--gray-bg); }
 .delivery-btn { flex: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; background: #eef4ef; color: var(--primary); border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
 .delivery-btn:hover { background: #e1ede4; }
 .delivery-input { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-border); border-radius: 12px; font-size: 14px; margin-bottom: 8px; }
-.delivery-map { height: 120px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+.delivery-map { display: block; height: 150px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; isolation: isolate; background: #eef1ec; }
 .delivery-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .delivery-map .pin { position: relative; line-height: 0; filter: drop-shadow(0 4px 5px rgba(0,0,0,.25)); }
 .delivery-addr { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
@@ -968,13 +950,7 @@ body { background: var(--gray-bg); }
 .product-bottom .cart-ctl__add { width: 100%; padding: 10px 12px; font-size: 13px; }
 .product-bottom .cart-stepper { width: 100%; }
 
-/* Город, чат, фильтры на мобильном */
-.city-wrap { position: relative; }
-.city-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 190px; background: #fff; border-radius: 14px; box-shadow: 0 12px 30px -10px rgba(15,23,42,.3); padding: 6px; z-index: 200; }
-.city-menu[hidden], .chat-box[hidden] { display: none; }
-.city-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 10px; font-size: 14px; cursor: pointer; }
-.city-menu button:hover { background: #f1f5f1; }
-.city-menu button.on { background: var(--primary-light); font-weight: 700; color: var(--primary); }
+/* Чат, фильтры на мобильном */
 .chat-btn { background: none; border: 0; cursor: pointer; color: var(--text-main); display: inline-flex; padding: 6px; border-radius: 10px; }
 .chat-btn:hover { color: var(--primary); background: #eef4ef; }
 .chat-box { position: fixed; right: 20px; top: 80px; width: 320px; max-width: calc(100vw - 24px); background: #fff; border-radius: 18px; box-shadow: 0 20px 50px -12px rgba(15,23,42,.35); z-index: 300; overflow: hidden; display: flex; flex-direction: column; }
@@ -994,16 +970,6 @@ body { background: var(--gray-bg); }
   .chat-box { top: auto; bottom: 72px; right: 12px; }
 }
 
-/* Недоступные города и окно «нельзя» */
-.city-menu button.off { color: #94a3b8; display: flex; justify-content: space-between; align-items: center; }
-.city-menu button.off small { font-size: 10.5px; background: #f1f5f9; border-radius: 8px; padding: 1px 7px; }
-.nope-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.nope-overlay[hidden] { display: none; }
-.nope-card { position: relative; background: #fff; border-radius: 20px; overflow: hidden; display: flex; align-items: stretch; max-width: 720px; width: 100%; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
-.nope-card img { width: 46%; object-fit: cover; display: block; background: #000; }
-.nope-text { flex: 1; display: flex; align-items: center; padding: 28px 30px; font-size: 24px; font-weight: 800; line-height: 1.25; }
-.nope-close { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 30px; line-height: 1; cursor: pointer; color: #64748b; z-index: 2; }
-@media (max-width: 560px) { .nope-card { flex-direction: column; } .nope-card img { width: 100%; max-height: 260px; } .nope-text { font-size: 20px; padding: 20px; } }
 
 /* Выбор веса / размера */
 .qty-panel { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
@@ -1026,3 +992,6 @@ body { background: var(--gray-bg); }
 .cart-weight { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; }
 .cart-weight input { width: 56px; text-align: center; font-weight: 700; font-size: 15px; border: 1px solid var(--gray-border); border-radius: 8px; padding: 4px; }
 .cart-weight i { font-style: normal; font-size: 13px; color: var(--text-muted); }
+.chat-box[hidden] { display: none; }
+
+#home-map .leaflet-control-attribution { font-size: 8px; line-height: 1.3; }

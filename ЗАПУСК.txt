@@ -19,7 +19,7 @@ http://localhost:5000 (а не двойным кликом по index.html).
    (Linux/macOS: source venv/bin/activate)
 5. Откройте http://localhost:5000
 
-Тестовые аккаунты (пароль password123 — задаётся шагом python reset_passwords.py):
+Тестовые аккаунты (пароль вы задаёте сами на шаге python reset_passwords.py):
    покупатель:     eduard@example.ru   (после входа → profile.html)
    администратор:  admin@market.ru     (после входа → admin.html)
 
@@ -39,12 +39,10 @@ http://localhost:5000 (а не двойным кликом по index.html).
    • Промокоды лежат в одном файле data/promocodes.js (его читают и сайт, и сервер). Добавляйте
      строки по образцу; newCustomerOnly — только для покупателей без заказов.
    • Доставка бесплатна от 500 ₽ (иначе 99 ₽, самовывоз бесплатно) — константы FREE_DELIVERY_FROM
-     и DELIVERY_FEE в js/cart.js и app.py.
+     и DELIVERY_FEE в js/cart.js и backend/.
    • Оформление заказа (checkout.html) сохраняет заказ в базу: цены и промокод пересчитываются на
-     сервере по data/products.js. Таблица order_items создаётся автоматически при первом заказе.
+     сервере по data/products.js. Все таблицы создаются из schema.sql.
    • Админ-панель показывает реальные заказы и позволяет менять их статусы.
-   • Папка _drafts — ваши черновики системы купонов (tovars.js, activatingcupons.js, cupons.html, p1.py);
-     сайт их не использует, логика уже встроена в js/cart.js и app.py.
 
 
 --- Редизайн v3 ---

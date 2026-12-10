@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет покупателя — ЭкоМаркет</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fx.css">
 </head>
 <body>
 
@@ -110,7 +111,7 @@
       <form id="edit-form">
         <div class="form-group">
           <label for="edit-name">Имя и Фамилия</label>
-          <input type="text" id="edit-name" required>
+          <input type="text" id="edit-name" maxlength="150" required>
         </div>
         <div class="form-group">
           <label for="edit-phone">Номер телефона</label>
@@ -118,7 +119,7 @@
         </div>
         <div class="form-group">
           <label for="edit-address">Основной адрес доставки</label>
-          <input type="text" id="edit-address" placeholder="Город, улица, дом, квартира">
+          <input type="text" id="edit-address" maxlength="255" placeholder="Город, улица, дом, квартира">
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Сохранить изменения</button>
       </form>
@@ -135,6 +136,7 @@
   <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
     © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина». Соответствует 152-ФЗ.
   </footer>
+  <script src="js/utils.js"></script>
   <script src="data/products.js"></script>
   <script src="data/promocodes.js"></script>
   <script src="js/cart.js"></script>
@@ -143,5 +145,6 @@
   <script src="js/profile.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

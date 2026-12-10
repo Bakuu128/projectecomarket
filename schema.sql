@@ -89,3 +89,30 @@ INSERT INTO `orders` (`user_id`, `order_number`, `delivery_address`, `delivery_t
 (1, '2026-104', 'г. Москва, ул. Ленина, д. 24, кв. 58', 'courier', 'card_online', 698.00, 'delivering', '2026-09-14 12:30:00'),
 (1, '2026-089', 'г. Москва, ул. Ленина, д. 24, кв. 58', 'courier', 'card_online', 270.00, 'delivered',  '2026-09-02 18:05:00')
 ON DUPLICATE KEY UPDATE `order_number`=`order_number`;
+
+-- Позиции заказов
+CREATE TABLE IF NOT EXISTS order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    quantity INT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Категории (без них не сохраняются отзывы)
+INSERT IGNORE INTO `categories` (`id`, `name`, `slug`, `icon`) VALUES
+(1, 'Молочные продукты', 'dairy', '🥛'),
+(2, 'Хлеб и выпечка', 'bread', '🥖'),
+(3, 'Овощи и зелень', 'vegetables', '🥕'),
+(4, 'Фрукты и ягоды', 'fruits', '🍎'),
+(5, 'Мясо и птица', 'meat', '🥩'),
+(6, 'Рыба и морепродукты', 'seafood', '🐟'),
+(7, 'Бакалея', 'grocery', '🌾'),
+(8, 'Кондитерские изделия', 'sweets', '🍫'),
+(9, 'Напитки', 'drinks', '🧃'),
+(10, 'Замороженные продукты', 'frozen', '❄️'),
+(11, 'Продукты к рождественскому столу', 'christmas', '🎄');
+
+INSERT IGNORE INTO `categories` (`id`, `name`, `slug`, `icon`) VALUES (12, 'Корма для животных', 'pets', '🐾');
