@@ -8,7 +8,8 @@ http://localhost:5000 (а не двойным кликом по index.html).
 1. Установите MySQL (или MariaDB) и Python 3.10+.
 2. Импортируйте схему базы (создаст БД food_store, таблицы и 2 тестовых аккаунта):
        mysql -u root -p < schema.sql
-   (или откройте schema.sql в MySQL Workbench / phpMyAdmin и выполните)
+       mysql -u root -p < support.sql
+   (или откройте schema.sql, support.sql в MySQL Workbench / phpMyAdmin и выполните)
 3. Скопируйте .env.example в .env и впишите пароль пользователя MySQL и SECRET_KEY.
 4. В папке проекта выполните (Windows PowerShell):
        python -m venv venv
