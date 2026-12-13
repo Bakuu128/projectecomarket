@@ -7,6 +7,8 @@ from .utils import json_error
 
 bp = Blueprint("admin", __name__)
 
+ORDER_STATUSES = ("paid", "packing", "delivering", "delivered", "cancelled")
+
 
 def attach_order_items(cursor, orders):
     """Добавляет к заказам список позиций (если таблица ещё не создана — просто пустой список)."""
@@ -82,12 +84,16 @@ def admin_set_order_status(order_id):
     if denied:
         return denied
     status = (request.get_json(silent=True) or {}).get("status")
-    if status not in ("paid", "packing", "delivering", "delivered", "cancelled"):
+    if status not in ORDER_STATUSES:
         return json_error("Неизвестный статус", 400)
     conn = None
     try:
         conn = get_db_connection()
         with conn.cursor() as cursor:
+            # раньше несуществующий заказ молча «обновлялся» и возвращал success
+            cursor.execute("SELECT id FROM orders WHERE id = %s", (order_id,))
+            if not cursor.fetchone():
+                return json_error("Заказ не найден", 404)
             cursor.execute("UPDATE orders SET status = %s WHERE id = %s", (status, order_id))
         return jsonify({"success": True})
     except Exception as e:  # noqa: BLE001
