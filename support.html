@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Техподдержка — ЭкоМаркет</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sp-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.4fr); gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .sp-grid { grid-template-columns: 1fr; } }
+    .sp-ticket { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--gray-border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #fff; }
+    .sp-ticket:hover, .sp-ticket--on { border-color: var(--primary); }
+    #sp-messages { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .sp-msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+    .sp-msg__who { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .sp-msg--me { align-self: flex-end; background: #e8f5e9; }
+    .sp-msg--admin { align-self: flex-start; background: #eef2ff; }
+    textarea.sp-text { width: 100%; min-height: 90px; padding: 10px 12px; border: 1px solid var(--gray-border); border-radius: 10px; font: inherit; resize: vertical; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">🥬 ЭкоМаркет</a>
+      <div class="header-actions">
+        <a href="profile.html" class="btn btn-outline btn-pill">Личный кабинет</a>
+        <a href="cart.html" class="btn btn-primary btn-pill">🛒 Корзина</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="font-size: 26px; margin-bottom: 8px;">Техническая поддержка</h1>
+    <p style="color: var(--text-muted); margin-bottom: 24px;">Опишите проблему с заказом или сайтом — администратор ответит в этом же окне.</p>
+
+    <div id="sp-guest" class="profile-card profile-notice" style="display:none;">
+      <h2 style="font-size:20px; margin-bottom:8px;">Войдите, чтобы написать в поддержку</h2>
+      <button type="button" id="sp-login" class="btn btn-primary btn-pill">Войти</button>
+    </div>
+
+    <div id="sp-error" class="auth-msg auth-msg--error" style="display:none;"></div>
+    <div id="sp-ok" class="auth-msg" style="display:none; color:#16a34a;"></div>
+
+    <div id="sp-content" class="sp-grid" style="display:none;">
+      <div>
+        <div class="profile-card" style="margin-bottom: 24px;">
+          <h2 style="font-size: 18px; margin-bottom: 14px;">Новое обращение</h2>
+          <form id="sp-form">
+            <div class="form-group">
+              <label for="sp-subject">Тема</label>
+              <input type="text" id="sp-subject" maxlength="150" required placeholder="Например: не пришёл заказ">
+            </div>
+            <div class="form-group">
+              <label for="sp-order">Номер заказа (необязательно)</label>
+              <input type="text" id="sp-order" maxlength="50" placeholder="2026-1001">
+            </div>
+            <div class="form-group">
+              <label for="sp-message">Что случилось</label>
+              <textarea id="sp-message" class="sp-text" maxlength="2000" required></textarea>
+            </div>
+            <button type="submit" id="sp-submit" class="btn btn-primary" style="width:100%;">Отправить</button>
+          </form>
+        </div>
+
+        <div class="profile-card">
+          <h2 style="font-size: 18px; margin-bottom: 14px;">Мои обращения</h2>
+          <div id="sp-list"></div>
+        </div>
+      </div>
+
+      <div id="sp-thread" class="profile-card" style="display:none;">
+        <h2 id="sp-thread-title" style="font-size: 18px;"></h2>
+        <small id="sp-thread-status" style="color: var(--text-muted);"></small>
+        <div id="sp-messages"></div>
+        <div id="sp-reply-box">
+          <form id="sp-reply-form">
+            <textarea id="sp-reply" class="sp-text" maxlength="2000" required placeholder="Ваше сообщение…"></textarea>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Отправить</button>
+          </form>
+        </div>
+        <p id="sp-closed-note" style="display:none; color: var(--text-muted);">Обращение закрыто. Если вопрос остался, создайте новое.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer style="background: white; border-top: 1px solid var(--gray-border); padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); margin-top: auto;">
+    © 2026 ЭкоМаркет. Учебный проект по ПМ.01 «Разработка интернет-магазина».
+  </footer>
+  <script src="js/support.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
