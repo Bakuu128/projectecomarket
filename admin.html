@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Панель администратора — ЭкоМаркет</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    #sp-messages { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .sp-msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+    .sp-msg__who { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .sp-msg--cust { align-self: flex-start; background: #f1f5f9; }
+    .sp-msg--admin { align-self: flex-end; background: #e0f2fe; }
+    textarea.sp-text { width: 100%; min-height: 90px; padding: 10px 12px; border: 1px solid var(--gray-border); border-radius: 10px; font: inherit; resize: vertical; }
+  </style>
 </head>
 <body style="background: #f1f5f9;" data-require="admin">
 
@@ -40,6 +48,7 @@
       <div class="admin-stat"><div class="admin-stat__label">Выручка за сутки</div><div class="admin-stat__val" id="st-revenue">—</div></div>
       <div class="admin-stat"><div class="admin-stat__label">Товаров в каталоге</div><div class="admin-stat__val" id="st-products" style="color: #0284c7;">—</div></div>
       <div class="admin-stat"><div class="admin-stat__label">Отзывов от покупателей</div><div class="admin-stat__val" id="st-reviews" style="color: var(--accent);">—</div></div>
+      <div class="admin-stat"><div class="admin-stat__label">Обращений без ответа</div><div class="admin-stat__val" id="st-tickets" style="color: #dc2626;">—</div></div>
     </div>
 
     <!-- Заказы покупателей и смена статусов (ТЗ п.3.12) -->
@@ -52,6 +61,37 @@
           </thead>
           <tbody id="admin-orders"><tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Загрузка…</td></tr></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- Обращения в техподдержку -->
+    <div class="admin-card" style="margin-bottom: 32px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom: 20px;">
+        <h2 style="font-size: 20px;">Обращения в техподдержку</h2>
+        <select id="sp-filter">
+          <option value="all">Все</option>
+          <option value="open">Ждут ответа</option>
+          <option value="answered">Отвечено</option>
+          <option value="closed">Закрыто</option>
+        </select>
+      </div>
+      <div id="sp-error" class="auth-msg auth-msg--error" style="display:none;"></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>№</th><th>Клиент</th><th>Тема</th><th>Статус</th><th>Обновлено</th><th></th></tr></thead>
+          <tbody id="sp-rows"><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="sp-thread" style="display:none; margin-top: 24px; border-top: 1px solid var(--gray-border); padding-top: 20px;">
+        <h3 id="sp-thread-title" style="font-size: 18px;"></h3>
+        <small id="sp-thread-meta" style="color: var(--text-muted);"></small>
+        <div id="sp-messages"></div>
+        <form id="sp-reply-form">
+          <textarea id="sp-reply" class="sp-text" maxlength="2000" required placeholder="Ответ покупателю…"></textarea>
+          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Отправить ответ</button>
+        </form>
+        <button type="button" id="sp-toggle" class="btn btn-outline" style="margin-top:10px;" data-status="closed">Закрыть обращение</button>
       </div>
     </div>
 
@@ -75,6 +115,7 @@
   <script src="js/utils.js"></script>
   <script src="data/products.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin_support.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
